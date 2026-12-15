@@ -7,7 +7,9 @@
 
   const CONFIG = {
     mediaQuery: '(min-width: 1181px)',
-    marginGap: 16 // Vertical gap between margin items and figures (px)
+    marginGap: 16,        // Vertical gap between margin items and figures (px)
+    alignToAnchor: true,  // Align each sidenote with the line holding its number
+    anchorOffset: -3      // Fine-tune (px) of that alignment; negative = higher
   };
 
   function getProseContainer() {
@@ -18,8 +20,74 @@
   }
 
   // ------------------------------------------------------------------------
-  // 1. Margin Track & Bi-Directional Collision Solver
+  // 1. Margin Track Solver
+  //
+  //    Each note has an "ideal" top (where its anchor is). Notes keep their
+  //    source order and may not overlap. Within each stretch of the margin
+  //    (between full-width obstacles) we choose the tops that minimise the sum
+  //    of squared distances to the ideals. Result: a cluster of crowded notes
+  //    spreads both up and down around its anchors, so free space above is
+  //    used instead of everything hanging below.
+  //    Solved exactly with isotonic regression (pool-adjacent-violators).
   // ------------------------------------------------------------------------
+
+  // Returns the anchor's top (relative to container) for a sidenote, or null.
+  function getAnchorTop(item, containerTop) {
+    if (!CONFIG.alignToAnchor || !item.classList.contains('sidenote')) return null;
+    let n = item.previousElementSibling;
+    while (n) {
+      if (n.classList && n.classList.contains('sidenote-number')) {
+        const r = n.getBoundingClientRect();
+        return r.height > 0 ? r.top - containerTop + CONFIG.anchorOffset : null;
+      }
+      n = n.previousElementSibling;
+    }
+    return null;
+  }
+
+  // seg: items in source order with {ideal, height}. lo/hi: allowed vertical
+  // range for the whole stack. Returns final tops and any overflow (px) that
+  // does not fit between lo and hi.
+  function solveSegment(seg, lo, hi) {
+    const n = seg.length;
+    if (!n) return { tops: [], overflow: 0 };
+
+    // offs[i] = minimum distance from the stack's start to note i's top.
+    const offs = [];
+    let s = 0;
+    for (let i = 0; i < n; i++) {
+      offs.push(s);
+      s += seg[i].height + CONFIG.marginGap;
+    }
+
+    // With z_i = top_i - offs[i], "no overlap" becomes "z non-decreasing".
+    const blocks = [];
+    for (let i = 0; i < n; i++) {
+      blocks.push({ sum: seg[i].ideal - offs[i], w: 1, from: i, to: i });
+      while (blocks.length > 1) {
+        const b = blocks[blocks.length - 1];
+        const a = blocks[blocks.length - 2];
+        if (a.sum / a.w <= b.sum / b.w) break;
+        a.sum += b.sum;
+        a.w += b.w;
+        a.to = b.to;
+        blocks.pop();
+      }
+    }
+
+    const last = n - 1;
+    const maxZ = hi - seg[last].height - offs[last];
+    const overflow = Math.max(0, lo - maxZ);
+    const zMax = Math.max(lo, maxZ);
+
+    const tops = new Array(n);
+    for (const b of blocks) {
+      const z = Math.min(Math.max(b.sum / b.w, lo), zMax);
+      for (let i = b.from; i <= b.to; i++) tops[i] = z + offs[i];
+    }
+    return { tops, overflow };
+  }
+
   function resolveMarginTrack() {
     const isDesktop = window.matchMedia(CONFIG.mediaQuery).matches;
     const container = getProseContainer();
@@ -27,7 +95,8 @@
 
     const marginItems = Array.from(document.querySelectorAll(
       '.sidenote, .marginnote, .entry-metadata, .entry-toc, ' +
-      'div.epigraph.epigraph-margin > blockquote, figure.figure-margin'
+      'div.epigraph.epigraph-margin > blockquote, figure.figure-margin, ' +
+      'figure.figure-full figcaption.caption-margin'
     ));
 
     const obstacles = Array.from(document.querySelectorAll(
@@ -41,86 +110,77 @@
 
     if (!isDesktop) return;
 
+    const gap = CONFIG.marginGap;
     const containerRect = container.getBoundingClientRect();
 
-    const items = marginItems.map((item, index) => {
-      const rect = item.getBoundingClientRect();
-      const naturalTop = rect.top - containerRect.top;
+    // Measure everything first (before touching any margin).
+    const items = marginItems.map(el => {
+      const rect = el.getBoundingClientRect();
+      const natural = rect.top - containerRect.top;
+      const anchorTop = getAnchorTop(el, containerRect.top);
       return {
-        el: item,
-        index: index,
+        el: el,
         height: rect.height,
-        naturalTop: naturalTop,
-        currentTop: naturalTop
+        natural: natural,                                // where it sits now
+        ideal: anchorTop !== null ? anchorTop : natural, // where we'd like it
+        base: natural,                                   // natural + obstacle shifts
+        finalTop: natural
       };
     });
 
     const obsList = obstacles.map(obs => {
-      const rect = obs.getBoundingClientRect();
+      // A figure-main-margin only occupies the margin column with its caption
+      // (the image sits in the text column), so only the caption blocks notes.
+      // The figure itself is still what gets pushed down on overflow.
+      const blocker = obs.matches('figure.figure-main-margin')
+        ? (obs.querySelector('figcaption') || obs)
+        : obs;
+      const rect = blocker.getBoundingClientRect();
       return {
+        el: obs,
         top: rect.top - containerRect.top,
         bottom: rect.bottom - containerRect.top
       };
     }).sort((a, b) => a.top - b.top);
 
-    // PASS 1: Upward Clearance for Figures & Upward Cascading
-    for (let i = items.length - 1; i >= 0; i--) {
-      const item = items[i];
+    // Walk the margin from top to bottom, one stretch at a time. Each stretch
+    // ends at an obstacle. If its notes don't fit, the obstacle is pushed
+    // down, and everything below shifts by that amount ("shift").
+    let shift = 0;
+    let cursor = 0;
+    let lo = 0;
 
-      for (const obs of obsList) {
-        const itemBottom = item.currentTop + item.height;
-
-        if (item.currentTop < obs.bottom && itemBottom + CONFIG.marginGap > obs.top) {
-          const overlap = (itemBottom + CONFIG.marginGap) - obs.top;
-
-          if (overlap > 0) {
-            item.currentTop -= overlap;
-
-            let k = i;
-            while (k > 0) {
-              const curr = items[k];
-              const prev = items[k - 1];
-
-              if (curr.currentTop < prev.currentTop + prev.height + CONFIG.marginGap) {
-                const prevShiftNeeded = (prev.currentTop + prev.height + CONFIG.marginGap) - curr.currentTop;
-                prev.currentTop -= prevShiftNeeded;
-
-                if (k - 1 === 0 && prev.currentTop < 0) {
-                  const excess = -prev.currentTop;
-                  for (let m = 0; m <= i; m++) {
-                    items[m].currentTop += excess;
-                  }
-                  const obsPushDown = (items[i].currentTop + items[i].height + CONFIG.marginGap) - obs.top;
-                  if (obsPushDown > 0) {
-                    const currentMargin = parseFloat(getComputedStyle(obs.el).marginTop) || 0;
-                    obs.el.style.marginTop = `${currentMargin + obsPushDown}px`;
-                  }
-                  break;
-                }
-              } else {
-                break;
-              }
-              k--;
-            }
-          }
-        }
-      }
+    function placeSegment(seg, hi) {
+      seg.forEach(it => {
+        it.ideal += shift;
+        it.base = it.natural + shift;
+      });
+      const result = solveSegment(seg, lo, hi);
+      seg.forEach((it, i) => { it.finalTop = result.tops[i]; });
+      return result.overflow;
     }
 
-    // PASS 2: Downward Stacking
-    for (let i = 1; i < items.length; i++) {
-      const prev = items[i - 1];
-      const curr = items[i];
-
-      const minAllowedTop = prev.currentTop + prev.height + CONFIG.marginGap;
-      if (curr.currentTop < minAllowedTop) {
-        curr.currentTop = minAllowedTop;
+    for (const obs of obsList) {
+      const seg = [];
+      while (cursor < items.length && items[cursor].ideal < obs.bottom) {
+        seg.push(items[cursor++]);
       }
+
+      const overflow = placeSegment(seg, obs.top + shift - gap);
+
+      if (overflow > 0) {
+        const currentMargin = parseFloat(getComputedStyle(obs.el).marginTop) || 0;
+        obs.el.style.marginTop = `${currentMargin + overflow}px`;
+        shift += overflow;
+      }
+      lo = obs.bottom + shift + gap;
     }
 
-    // PASS 3: Apply GPU Transforms
+    placeSegment(items.slice(cursor), Infinity);
+
+    // Apply GPU transforms
     items.forEach(item => {
-      const deltaY = item.currentTop - item.naturalTop;
+      const deltaY = item.finalTop - item.base;
       if (Math.abs(deltaY) >= 1) {
         item.el.style.transform = `translateY(${Math.round(deltaY)}px)`;
       }
