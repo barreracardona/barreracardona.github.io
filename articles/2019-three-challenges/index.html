@@ -3,9 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tres dificultades en la investigación psicológica - Conceptos y Argumentos</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('tufte-theme');
+        if (t === 'light' || t === 'sepia' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
 
-  <link rel="stylesheet" href="../../tufte_2.css">
+  <title>Tres dificultades en la investigación psicológica – Conceptos y Argumentos</title>
+
+  <meta name="description" content="De los trabajos fraudulentos a la baja reproductibilidad.">
+
+  <link rel="canonical" href="https://barreracardona.github.io/articles/2019-three-challenges/">
+
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <!-- Preview info -->
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Conceptos y Argumentos">
+  <meta property="og:title" content="Tres dificultades en la investigación psicológica.">
+  <meta property="og:description" content="De los trabajos fraudulentos a la baja reproductibilidad.">
+  <meta property="og:url" content="https://barreracardona.github.io/articles/2019-three-challenges/">
+  <!-- Preview info -->
+
+  <link rel="stylesheet" href="../../tufte.css">
+
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 
   <!-- Core Layout Engine -->
@@ -21,16 +51,6 @@
       ],
       throwOnError: false
     }); if (window.resolveMarginTrack) window.resolveMarginTrack();">
-  </script>
-
-  <!-- Anti-Flicker Theme Script -->
-  <script>
-    (function() {
-      const saved = localStorage.getItem('tufte-theme');
-      if (saved && saved !== 'auto') {
-        document.documentElement.setAttribute('data-theme', saved);
-      }
-    })();
   </script>
 </head>
 
@@ -56,7 +76,6 @@
     <!-- Article Header with Floated Margin Metadata -->
 <header class="entry-header">
       <h1 class="entry-title">Tres dificultades en la investigación psicológica</h1>
-      <!--<p class="entry-subtitle">Un experimento sobre la disposición fuera de eje en la tipografía editorial</p>-->
 
       <div class="entry-metadata">
         <span class="meta-item"><span class="meta-label">Publicado:</span> 2019-09-15</span>
@@ -99,73 +118,35 @@
       <div class="footer-main">
         <a href="../../" class="back-to-index">← Volver a la lista de publicaciones</a>
         <p class="footer-copy">Archivo personal de escritos sobre psicología, filosofía y otras disciplinas afines.</p>
+
+      <div class="entry-actions" hidden>
+        <button type="button" class="entry-action" data-action="print">Imprimir</button>
+        <span class="sep" aria-hidden="true">·</span>
+        <button type="button" class="entry-action" data-action="share">Compartir</button>
+        <span class="entry-actions-status" role="status" aria-live="polite"></span>
+      </div>
       </div>
       <div class="footer-colophon">
-        <span class="colophon-title">Colofón</span>
-        <p>Compuesto en Alegreya.</p>
+        <span class="colophon-title">Info</span>
+        <p>Compuesto en <a href="https://htfonts.com/en/fonts/alegreya/">Alegreya</a>.</p>
 
         <p><em>Por Brian Barrera</em>&ensp;&copy; 2026.</p>
 
+        <p><a href="mailto:barreracardona17@gmail.com">barreracardona17@gmail.com</a></p>
+        
         <div class="theme-switcher">
-              <span class="switcher-label">Tema:</span>
-              <button type="button" class="theme-btn" data-set-theme="auto">auto</button>
-              <span class="sep">·</span>
-              <button type="button" class="theme-btn" data-set-theme="light">light</button>
-              <span class="sep">·</span>
-              <button type="button" class="theme-btn" data-set-theme="sepia">sepia</button>
-              <span class="sep">·</span>
-              <button type="button" class="theme-btn" data-set-theme="dark">dark</button>
-            </div>        
+          <span class="switcher-label">Tema:</span>
+          <button type="button" class="theme-btn" data-set-theme="auto">auto</button>
+          <span class="sep">·</span>
+          <button type="button" class="theme-btn" data-set-theme="light">claro</button>
+          <span class="sep">·</span>
+          <button type="button" class="theme-btn" data-set-theme="sepia">sepia</button>
+          <span class="sep">·</span>
+          <button type="button" class="theme-btn" data-set-theme="dark">oscuro</button>
+        </div> 
       </div>    
 </footer>
 </main>
 </div>
-
-
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const buttons = document.querySelectorAll('[data-set-theme]');
-    const currentTheme = localStorage.getItem('tufte-theme') || 'auto';
-
-    function updateActiveState(activeTheme) {
-      buttons.forEach(btn => {
-        const isMatch = btn.getAttribute('data-set-theme') === activeTheme;
-        btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
-      });
-    }
-
-    buttons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const theme = btn.getAttribute('data-set-theme');
-        if (theme === 'auto') {
-          document.documentElement.removeAttribute('data-theme');
-          localStorage.removeItem('tufte-theme');
-        } else {
-          document.documentElement.setAttribute('data-theme', theme);
-          localStorage.setItem('tufte-theme', theme);
-        }
-        updateActiveState(theme);
-      });
-    });
-
-    updateActiveState(currentTheme);
-  });
-</script>
-
-<!-- KaTeX Engine & Auto-Render Extension -->
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
-  onload="renderMathInElement(document.body, {
-    delimiters: [
-      {left: '$$', right: '$$', display: true},
-      {left: '$', right: '$', display: false}
-    ],
-    throwOnError: false
-  });">
-</script>
-
-</body>
-</html>
-
 </body>
 </html>

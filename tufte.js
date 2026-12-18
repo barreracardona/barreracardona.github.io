@@ -2,15 +2,36 @@
    Tufte Monograph Engine: Unified Margin Layout & Theme Control
    ========================================================================== */
 
+/* Apply the saved theme as early as possible. Load this script from <head>
+   (with `defer` removed) or use the inline snippet in head-snippet.html to
+   avoid a flash of the wrong theme. */
+(function applyStoredTheme() {
+  try {
+    const t = localStorage.getItem('tufte-theme');
+    if (t === 'light' || t === 'sepia' || t === 'dark') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) { /* storage blocked: stay on "auto" */ }
+})();
+
 (function () {
   'use strict';
 
   const CONFIG = {
-    mediaQuery: '(min-width: 1181px)',
     marginGap: 16,        // Vertical gap between margin items and figures (px)
     alignToAnchor: true,  // Align each sidenote with the line holding its number
     anchorOffset: -3      // Fine-tune (px) of that alignment; negative = higher
   };
+
+  const MARGIN_SELECTOR =
+    '.sidenote, .marginnote, .entry-metadata, .entry-toc, ' +
+    'div.epigraph.epigraph-margin > blockquote, figure.figure-margin, ' +
+    'figure.figure-full figcaption.caption-margin';
+
+  const OBSTACLE_SELECTOR =
+    'figure.figure-main-margin, figure.figure-full, ' +
+    '.table-container.table-full, .entry-abbreviations, ' +
+    '.entry-bibliography, .site-footer';
 
   function getProseContainer() {
     return document.querySelector('.text-container') ||
@@ -88,27 +109,26 @@
     return { tops, overflow };
   }
 
+  // Removes every inline adjustment this script makes.
+  function clearLayout() {
+    document.querySelectorAll(MARGIN_SELECTOR).forEach(el => { el.style.transform = ''; });
+    document.querySelectorAll(OBSTACLE_SELECTOR).forEach(el => { el.style.marginTop = ''; });
+  }
+
   function resolveMarginTrack() {
-    const isDesktop = window.matchMedia(CONFIG.mediaQuery).matches;
     const container = getProseContainer();
     if (!container) return;
 
-    const marginItems = Array.from(document.querySelectorAll(
-      '.sidenote, .marginnote, .entry-metadata, .entry-toc, ' +
-      'div.epigraph.epigraph-margin > blockquote, figure.figure-margin, ' +
-      'figure.figure-full figcaption.caption-margin'
-    ));
+    clearLayout();
 
-    const obstacles = Array.from(document.querySelectorAll(
-      'figure.figure-main-margin, figure.figure-full, ' +
-      '.table-container.table-full, .entry-abbreviations, ' +
-      '.entry-bibliography, .site-footer'
-    ));
+    const marginItems = Array.from(document.querySelectorAll(MARGIN_SELECTOR));
+    const obstacles = Array.from(document.querySelectorAll(OBSTACLE_SELECTOR));
 
-    marginItems.forEach(item => { item.style.transform = ''; });
-    obstacles.forEach(obs => { obs.style.marginTop = ''; });
-
-    if (!isDesktop) return;
+    // The CSS decides when notes live in the margin (absolute positioning),
+    // so ask the browser instead of duplicating the breakpoint here.
+    // On tablet, mobile and print the notes are static, and we stop.
+    if (!marginItems.length ||
+        getComputedStyle(marginItems[0]).position !== 'absolute') return;
 
     const gap = CONFIG.marginGap;
     const containerRect = container.getBoundingClientRect();
@@ -197,7 +217,17 @@
     const buttons = document.querySelectorAll('[data-set-theme]');
     if (!buttons.length) return;
 
-    const currentTheme = localStorage.getItem('tufte-theme') || 'auto';
+    function readTheme() {
+      try { return localStorage.getItem('tufte-theme') || 'auto'; } catch (e) { return 'auto'; }
+    }
+    function saveTheme(theme) {
+      try {
+        if (theme === 'auto') localStorage.removeItem('tufte-theme');
+        else localStorage.setItem('tufte-theme', theme);
+      } catch (e) { /* storage blocked: the choice lasts for this page only */ }
+    }
+
+    const currentTheme = readTheme();
 
     function updateActiveState(activeTheme) {
       buttons.forEach(btn => {
@@ -209,13 +239,9 @@
     buttons.forEach(btn => {
       btn.addEventListener('click', () => {
         const theme = btn.getAttribute('data-set-theme');
-        if (theme === 'auto') {
-          document.documentElement.removeAttribute('data-theme');
-          localStorage.removeItem('tufte-theme');
-        } else {
-          document.documentElement.setAttribute('data-theme', theme);
-          localStorage.setItem('tufte-theme', theme);
-        }
+        if (theme === 'auto') document.documentElement.removeAttribute('data-theme');
+        else document.documentElement.setAttribute('data-theme', theme);
+        saveTheme(theme);
         updateActiveState(theme);
       });
     });
@@ -224,29 +250,133 @@
   }
 
   // ------------------------------------------------------------------------
-  // 3. Lifecycle Controllers & Observers
+  // 3. Article Actions (Imprimir · Compartir)
+  //
+  //    The buttons ship with `hidden` and are only revealed here, so readers
+  //    without JavaScript never see controls that do nothing.
+  //    Compartir opens the system share sheet where one exists (phones,
+  //    Safari, Edge); otherwise it copies the link and says so.
   // ------------------------------------------------------------------------
-  let resizeTimer;
-  function debouncedLayout() {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(resolveMarginTrack, 20);
+  function initEntryActions() {
+    const box = document.querySelector('.entry-actions');
+    if (!box) return;
+
+    const printBtn = box.querySelector('[data-action="print"]');
+    const shareBtn = box.querySelector('[data-action="share"]');
+    const status = box.querySelector('.entry-actions-status');
+
+    // Share the published address, even when reading a local copy.
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    const url = canonical ? canonical.href : location.href;
+    const title = ogTitle ? ogTitle.content : document.title;
+
+    let timer = 0;
+    function say(message) {
+      if (!status) return;
+      status.textContent = message;
+      clearTimeout(timer);
+      timer = setTimeout(() => { status.textContent = ''; }, 2500);
+    }
+
+    // Older browsers, or a page opened from file://, lack the Clipboard API.
+    function copyWithTextarea(text) {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      area.remove();
+      return ok;
+    }
+
+    async function copyLink() {
+      try {
+        await navigator.clipboard.writeText(url);
+        return true;
+      } catch (e) {
+        return copyWithTextarea(url);
+      }
+    }
+
+    if (printBtn) {
+      printBtn.addEventListener('click', () => window.print());
+    }
+
+    if (shareBtn) {
+      shareBtn.addEventListener('click', async () => {
+        const data = { title, url };
+        if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+          try {
+            await navigator.share(data);
+            return;
+          } catch (e) {
+            if (e.name === 'AbortError') return; // the reader closed the sheet
+            // any other failure: fall through and copy the link instead
+          }
+        }
+        say((await copyLink()) ? 'Enlace copiado' : 'No se pudo copiar el enlace');
+      });
+    }
+
+    box.hidden = false;
+  }
+
+  // ------------------------------------------------------------------------
+  // 4. Lifecycle Controllers & Observers
+  //
+  //    One ResizeObserver watches the text column, every margin item and every
+  //    obstacle. Any change in size (font swap, image load, KaTeX, zoom, window
+  //    resize) schedules a single layout pass on the next animation frame.
+  //    The pass is idempotent, so the observer settles after one extra round.
+  // ------------------------------------------------------------------------
+  let frame = 0;
+  function schedule() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      resolveMarginTrack();
+    });
+  }
+
+  function observeLayout() {
+    if (!('ResizeObserver' in window)) {
+      window.addEventListener('resize', schedule);
+      window.addEventListener('load', schedule);
+      return;
+    }
+    const ro = new ResizeObserver(schedule);
+    const container = getProseContainer();
+    if (container) ro.observe(container);
+    document.querySelectorAll(MARGIN_SELECTOR + ', ' + OBSTACLE_SELECTOR)
+      .forEach(el => ro.observe(el));
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     initThemeSwitcher();
+    initEntryActions();
     resolveMarginTrack();
+    observeLayout();
   });
 
-  window.addEventListener('load', resolveMarginTrack);
-  window.addEventListener('resize', debouncedLayout);
+  window.addEventListener('load', schedule);
 
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(resolveMarginTrack);
+    document.fonts.ready.then(schedule);
   }
 
-  document.querySelectorAll('img').forEach(img => {
-    if (!img.complete) {
-      img.addEventListener('load', resolveMarginTrack);
-    }
-  });
+  // Printing uses its own CSS (floated notes), so drop our offsets first
+  // and recompute afterwards.
+  window.addEventListener('beforeprint', clearLayout);
+  window.addEventListener('afterprint', schedule);
+  if (window.matchMedia) {
+    const printQuery = window.matchMedia('print');
+    const onPrint = e => (e.matches ? clearLayout() : schedule());
+    if (printQuery.addEventListener) printQuery.addEventListener('change', onPrint);
+    else if (printQuery.addListener) printQuery.addListener(onPrint);
+  }
 })();

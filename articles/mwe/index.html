@@ -1,11 +1,44 @@
+<!-- =========================================================
+  Common section 
+========================================================= -->
 <!DOCTYPE html>
-<html lang="en-US">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Minimal Working Example - Conceptos y Argumentos</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('tufte-theme');
+        if (t === 'light' || t === 'sepia' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
 
-  <link rel="stylesheet" href="../../tufte_2.css">
+  <title>Ejemplo mínimo funcional – Conceptos y Argumentos</title>
+
+  <meta name="description" content="Probando la estética tipográfica de una retícula asimétrica en mi sitio.">
+
+  <link rel="canonical" href="https://barreracardona.github.io/articles/mwe/">
+
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <!-- Preview info -->
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Conceptos y Argumentos">
+  <meta property="og:title" content="Un ejemplo mínimo funcional para un sitio personal tufteano.">
+  <meta property="og:description" content="Probando la estética tipográfica de una retícula asimétrica en mi sitio">
+  <meta property="og:url" content="https://barreracardona.github.io/articles/mwe/">
+  <!-- Preview info -->
+
+  <link rel="stylesheet" href="../../tufte.css">
+
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 
   <!-- Core Layout Engine -->
@@ -22,17 +55,10 @@
       throwOnError: false
     }); if (window.resolveMarginTrack) window.resolveMarginTrack();">
   </script>
-
-  <!-- Anti-Flicker Theme Script -->
-  <script>
-    (function() {
-      const saved = localStorage.getItem('tufte-theme');
-      if (saved && saved !== 'auto') {
-        document.documentElement.setAttribute('data-theme', saved);
-      }
-    })();
-  </script>
 </head>
+<!-- =========================================================
+  Common section 
+========================================================= -->
 
 <body>
 
@@ -40,10 +66,10 @@
   <!-- Global Top Navigation -->
   <header class="site-header">
     <nav class="site-nav">
-      <a href="../../" class="site-title">Concepts &amp; Arguments</a>
+      <a href="../../" class="site-title">Conceptos &amp; Argumentos</a>
       <div class="nav-links">
-        <a href="../../addendum/about/">About</a>
-        <a href="../../addendum/projects/">Projects</a>
+        <a href="../../addendum/about/">Quién soy</a>
+        <a href="../../addendum/projects/">Proyectos</a>
       </div>
     </nav>
   </header>
@@ -53,20 +79,20 @@
     
     <!-- Article Header with Floated Margin Metadata -->
 <header class="entry-header">
-      <h1 class="entry-title">Just a Minimal Working Example for a <em>tuftean</em> personal site</h1>
-      <p class="entry-subtitle">Testing the typographic &aelig;stethics of an asymmetric grid in my web</p>
+      <h1 class="entry-title">Un ejemplo mínimo funcional para un sitio personal <em>tufteano</em></h1>
+      <p class="entry-subtitle">Probando la estética tipográfica de una retícula asimétrica en mi sitio</p>
 
 <div class="entry-metadata">
     <div class="meta-item">
-      <span class="meta-label">Published:</span>
-      <span class="meta-value"><time datetime="2026-09-15">2026-09-23</time></span>
+      <span class="meta-label">Publicado:</span>
+      <span class="meta-value"><time datetime="2026-09-23">2026-09-23</time></span>
     </div>
     <div class="meta-item">
-      <span class="meta-label">Category:</span>
-      <span class="meta-value">Test</span>
+      <span class="meta-label">Categoría:</span>
+      <span class="meta-value">Prueba</span>
     </div>
     <div class="meta-item">
-      <span class="meta-label">Words:</span>
+      <span class="meta-label">Palabras:</span>
       <span class="meta-value">3540</span>
     </div>
 
@@ -74,7 +100,7 @@
 </header>
 
 <!-- =========================================================
-	THE ARTICLE ACTUALLY STARTS HERE 
+  THE ARTICLE ACTUALLY STARTS HERE 
 ========================================================= -->
 
 <p>But I must explain to you how all this mistaken idea of denouncing pleasure and praising pain was born and I will give you a complete account of the system, and expound the actual teachings of the great explorer of the truth, the master-builder of human happiness.<label for="mn-1" class="margin-toggle">&dagger;</label><input type="checkbox" id="mn-1" class="margin-toggle"><small class="marginnote">This is just a very simple example that shows <em>a few</em> of the elements I have adapted from the typographic works that I like, to make it suitable for the web. This is itself a test of a margin note without number. In mobile, it should be toggled from a dagger symbol.</small> No one rejects, dislikes, or avoids pleasure itself, because it is pleasure, but because those who do not know how to pursue pleasure rationally encounter consequences that are extremely painful. Nor again is there anyone who loves or pursues or desires to obtain pain of itself, because it is pain, but because occasionally circumstances occur in which toil and pain can procure him some great pleasure.<label for="sn-9" class="sidenote-number"></label><input type="checkbox" id="sn-9" class="sidenote-toggle"><small class="sidenote">Josef Müller-Brockmann, <cite>Grid Systems in Graphic Design</cite> (<time>1981</time>).</small> To take a trivial example, which of us ever undertakes laborious physical exercise, except to obtain some advantage from it?</p>
@@ -103,7 +129,7 @@
 
 <div class="table-container">
   <p class="table-caption">
-    <span class="inline-sc">Table 2.</span> Behaviorism in psychology throughout the years (1920–1970).
+    <span class="inline-sc">Tabla 2.</span> Behaviorism in psychology throughout the years (1920–1970).
   </p>
 
   <table>
@@ -150,7 +176,7 @@
     <tfoot>
       <tr>
         <td colspan="4">
-          <span class="note-label">Source:</span> Engelen et al. (<time>2020</time>).
+          <span class="note-label">Fuente:</span> Engelen et al. (<time>2020</time>).
         </td>
       </tr>
     </tfoot>
@@ -186,7 +212,7 @@
 
 <div class="table-container table-full">
   <p class="table-caption">
-    <span class="inline-sc">Table 3.</span> Comparative analysis of paradigms in experimental psychology (1920–1970) and their methodological implications for the study of behavior.
+    <span class="inline-sc">Tabla 3.</span> Comparative analysis of paradigms in experimental psychology (1920–1970) and their methodological implications for the study of behavior.
   </p>
 
   <table>
@@ -252,7 +278,7 @@
     <tfoot>
       <tr>
         <td colspan="5">
-          <span class="note-label">note:</span> Bibliometric metrics were tabulated from cumulative citation indexes in high-impact experimental psychology journals between 1920 and 1970.
+          <span class="note-label">nota:</span> Bibliometric metrics were tabulated from cumulative citation indexes in high-impact experimental psychology journals between 1920 and 1970.
         </td>
       </tr>
     </tfoot>
@@ -291,8 +317,11 @@
 
 <p>On the other hand, we denounce with righteous indignation and dislike men who are so beguiled and demoralized by the charms of pleasure of the moment, so blinded by desire, that they cannot foresee the pain and trouble that are bound to ensue; and equal blame belongs to those who fail in their duty through weakness of will, which is the same as saying through shrinking from toil and pain. These cases are perfectly simple and easy to distinguish. In a free hour, when our power of choice is untrammelled and when nothing prevents our being able to do what we like best, every pleasure is to be welcomed and every pain avoided. But in certain circumstances and owing to the claims of duty or the obligations of business it will frequently occur that pleasures have to be repudiated and annoyances accepted. The wise man therefore always holds in these matters to this principle of selection: he rejects pleasures to secure other greater pleasures, or else he endures pains to avoid worse pains.</p>
 
-<p>
- <figure class="figure-margin">
+<!-- A <figure> cannot live inside a <p>: the browser closes the paragraph the moment it
+     meets the figure, leaving the text outside any paragraph and an empty <p></p> behind.
+     Put the figure just before the paragraph it accompanies; it still lands at the same
+     height in the margin. -->
+<figure class="figure-margin">
     <img src="tschichold-book.jpeg" alt="Carátula">
 
     <figcaption>
@@ -301,38 +330,48 @@
         <span class="image-credit">by Jan Tschichold</span>
       </figcaption>
   </figure>
-But I must explain to you how all this mistaken idea of denouncing pleasure and praising pain was born and I will give you a complete account of the system, and expound the actual teachings of the great explorer of the truth, the master-builder of human happiness. No one rejects, dislikes, or avoids pleasure itself, because it is pleasure, but because those who do not know how to pursue pleasure rationally encounter consequences that are extremely painful. Nor again is there anyone who loves or pursues or desires to obtain pain of itself, because it is pain, but because occasionally circumstances occur in which toil and pain can procure him some great pleasure. To take a trivial example, which of us ever undertakes laborious physical exercise, except to obtain some advantage from it? But who has any right to find fault with a man who chooses to enjoy a pleasure that has no annoying consequences, or one who avoids a pain that produces no resultant pleasure?</p>
+
+<p>But I must explain to you how all this mistaken idea of denouncing pleasure and praising pain was born and I will give you a complete account of the system, and expound the actual teachings of the great explorer of the truth, the master-builder of human happiness. No one rejects, dislikes, or avoids pleasure itself, because it is pleasure, but because those who do not know how to pursue pleasure rationally encounter consequences that are extremely painful. Nor again is there anyone who loves or pursues or desires to obtain pain of itself, because it is pain, but because occasionally circumstances occur in which toil and pain can procure him some great pleasure. To take a trivial example, which of us ever undertakes laborious physical exercise, except to obtain some advantage from it? But who has any right to find fault with a man who chooses to enjoy a pleasure that has no annoying consequences, or one who avoids a pain that produces no resultant pleasure?</p>
 
 <p>On the other hand, we denounce with righteous indignation and dislike men who are so beguiled and demoralized by the charms of pleasure of the moment, so blinded by desire, that they cannot foresee the pain and trouble that are bound to ensue; and equal blame belongs to those who fail in their duty through weakness of will, which is the same as saying through shrinking from toil and pain. These cases are perfectly simple and easy to distinguish. In a free hour, when our power of choice is untrammelled and when nothing prevents our being able to do what we like best, every pleasure is to be welcomed and every pain avoided. But in certain circumstances and owing to the claims of duty or the obligations of business it will frequently occur that pleasures have to be repudiated and annoyances accepted. The wise man therefore always holds in these matters to this principle of selection: he rejects pleasures to secure other greater pleasures, or else he endures pains to avoid worse pains. But I must explain to you how all this mistaken idea of denouncing pleasure and praising pain was born and I will give you a complete account of the system, and expound the actual teachings of the great explorer of the truth, the master-builder of human happiness. No one rejects, dislikes, or avoids pleasure itself, because it is pleasure, but because those who do not know how to pursue pleasure rationally encounter consequences that are extremely painful. Nor again is there anyone who loves or pursues or desires to obtain pain of itself, because it is pain, but because occasionally circumstances occur in which toil and pain can procure him some great pleasure. To take a trivial example, which of us ever undertakes laborious physical exercise, except</p>
 
-
 <!-- =========================================================
-	THE ARTICLE ENDS HERE 
+  THE ARTICLE ENDS HERE 
 ========================================================= -->
 
 <footer class="site-footer">
       <div class="footer-main">
-        <a href="../../" class="back-to-index">← Back to index</a>
-        <p class="footer-copy">Personal archive of writings about psychology, philosophy and related fields</p>
+        <a href="../../" class="back-to-index">← Volver a la lista de publicaciones</a>
+        <p class="footer-copy">Archivo personal de escritos sobre psicología, filosofía y otras disciplinas afines.</p>
+
+      <div class="entry-actions" hidden>
+        <button type="button" class="entry-action" data-action="print">Imprimir</button>
+        <span class="sep" aria-hidden="true">·</span>
+        <button type="button" class="entry-action" data-action="share">Compartir</button>
+        <span class="entry-actions-status" role="status" aria-live="polite"></span>
+      </div>
       </div>
       <div class="footer-colophon">
-        <span class="colophon-title">Colophon</span>
-        <p>Typeset in Alegreya.</p>
+        <span class="colophon-title">Info</span>
+        <p>Compuesto en <a href="https://htfonts.com/en/fonts/alegreya/">Alegreya</a>.</p>
 
-        <p><em>By Brian Barrera</em>&ensp;&copy; 2026.</p>
+        <p><em>Por Brian Barrera</em>&ensp;&copy; 2026.</p>
 
+        <p><a href="mailto:barreracardona17@gmail.com">barreracardona17@gmail.com</a></p>
+        
         <div class="theme-switcher">
-              <span class="switcher-label">Theme:</span>
-              <button type="button" class="theme-btn" data-set-theme="auto">auto</button>
-              <span class="sep">·</span>
-              <button type="button" class="theme-btn" data-set-theme="light">light</button>
-              <span class="sep">·</span>
-              <button type="button" class="theme-btn" data-set-theme="sepia">sepia</button>
-              <span class="sep">·</span>
-              <button type="button" class="theme-btn" data-set-theme="dark">dark</button>
-            </div>        
+          <span class="switcher-label">Tema:</span>
+          <button type="button" class="theme-btn" data-set-theme="auto">auto</button>
+          <span class="sep">·</span>
+          <button type="button" class="theme-btn" data-set-theme="light">claro</button>
+          <span class="sep">·</span>
+          <button type="button" class="theme-btn" data-set-theme="sepia">sepia</button>
+          <span class="sep">·</span>
+          <button type="button" class="theme-btn" data-set-theme="dark">oscuro</button>
+        </div> 
       </div>    
 </footer>
+
 </main>
 </div>
 </body>

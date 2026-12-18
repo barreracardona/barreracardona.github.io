@@ -3,9 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Las muchas caras del conductismo - Conceptos y Argumentos</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('tufte-theme');
+        if (t === 'light' || t === 'sepia' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
 
-  <link rel="stylesheet" href="../../tufte_2.css">
+  <title>Las muchas caras del conductismo – Conceptos y Argumentos</title>
+
+  <meta name="description" content="En este trabajo se analizan y desmontan algunos de los equívocos más comunes en la literatura en torno a lo que significa que alguien sea conductista.">
+
+  <link rel="canonical" href="https://barreracardona.github.io/articles/mwe/">
+
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <!-- Preview info -->
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Conceptos y Argumentos">
+  <meta property="og:title" content="Las muchas caras del conductismo.">
+  <meta property="og:description" content="En este trabajo se analizan y desmontan algunos de los equívocos más comunes en la literatura en torno a lo que significa que alguien sea conductista.">
+  <meta property="og:url" content="https://barreracardona.github.io/articles/2023-many-faces-of-behaviorism/">
+  <!-- Preview info -->
+
+  <link rel="stylesheet" href="../../tufte.css">
+
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 
   <!-- Core Layout Engine -->
@@ -21,16 +51,6 @@
       ],
       throwOnError: false
     }); if (window.resolveMarginTrack) window.resolveMarginTrack();">
-  </script>
-
-  <!-- Anti-Flicker Theme Script -->
-  <script>
-    (function() {
-      const saved = localStorage.getItem('tufte-theme');
-      if (saved && saved !== 'auto') {
-        document.documentElement.setAttribute('data-theme', saved);
-      }
-    })();
   </script>
 </head>
 
@@ -157,8 +177,6 @@
   En el laberinto de la Figura 2, el punto de partida sitúa a la rata de cara a tres posibles caminos. Todas las rutas desembocan en una caja con comida. El camino más corto y el intermedio comparten una sección final, que va a dar hacia la caja con comida. La ruta más larga no tiene ninguna porción en común con los demás recorridos, aunque también va a parar a la caja con comida. Desde luego, inicialmente, las ratas prefieren el tramo más corto. No obstante, en distintos ensayos se le ponen barreras a su recorrido, lo que fuerza a la rata a recorrer todas las rutas del laberinto al menos un par de veces. Así, si intenta ir por la Ruta 1, pero se tropieza con la Barrera A, la rata casi siempre retorna al punto de partida, donde elige probar la Ruta 2. El problema es el siguiente: si la rata encuentra que está bloqueado el camino en la Barrera B, regresa y... ¿(A) toma la Ruta 2? o ¿(B) *directamente* se decanta por la Ruta 3?
 </p>
 
-<p> 
-  La diferencia entre las posibles respuestas (A) y (B) es radical, y de crucial importancia para determinar el grado en que los conductistas (Tolman y Hull) creían en (3) la caja negra y en (4) la responsividad. Si -como supone la respuesta (B)- la rata da muestras de «saber» que, *si* la Ruta 1 está bloqueada con la Barrera 2 *entonces* la Ruta 2 también estará bloqueada en ese punto, *eso* constituye una valiosa evidencia de  *algo* (*i.e.*, un fenómeno psicológico), y es tarea del conductista explicar de qué se trata ese algo. De un lado, Hull (1934a, 1934b) propuso después que la conducta de la rata estaba gobernada por una *jerarquía de familias de hábitos divergentes*. Como se dijo, en los primeros ensayos las ratas prefieren el tramos más corto. Con los ensayos posteriores, la rata habría formado una jerarquía de familias de hábitos divergentes, que consiste en el reforzamiento diferencial correspondiente a cada posible ruta, como se observa en el esquema de la Figura 3. La conexión entre el estímulo (la comida al final) y la ruta más corta sería la más fuerte (Ruta 1), mientras que las conexiones con la Ruta 2 y la Ruta 3 serían respectivamente menos fuertes. La inclusión de las barreras A y B debilitan conexiones con las respectivas rutas bloqueadas. Con base en la jerarquía hulliana, la predicción experimental para el montaje de la Figura 1 sería la opción (A): la rata primero ensaya la conexión que le sigue en fuerza de asociación en la jerarquía (S→R2), y cuando se debilite por el bloqueo en la Barrera B, finalmente probará la conexión más débil (S→R3).
     <figure class="figure-margin">
     <img src="fig-03-hull-habit-family.png" alt="jeararquía hulliana">
 
@@ -167,6 +185,9 @@
         <span class="image-title">Jerarquía de familias de hábitos divergentes <em>à la</em> Hull.</span>
       </figcaption>
   </figure>
+
+<p> 
+  La diferencia entre las posibles respuestas (A) y (B) es radical, y de crucial importancia para determinar el grado en que los conductistas (Tolman y Hull) creían en (3) la caja negra y en (4) la responsividad. Si -como supone la respuesta (B)- la rata da muestras de «saber» que, *si* la Ruta 1 está bloqueada con la Barrera 2 *entonces* la Ruta 2 también estará bloqueada en ese punto, *eso* constituye una valiosa evidencia de  *algo* (*i.e.*, un fenómeno psicológico), y es tarea del conductista explicar de qué se trata ese algo. De un lado, Hull (1934a, 1934b) propuso después que la conducta de la rata estaba gobernada por una *jerarquía de familias de hábitos divergentes*. Como se dijo, en los primeros ensayos las ratas prefieren el tramos más corto. Con los ensayos posteriores, la rata habría formado una jerarquía de familias de hábitos divergentes, que consiste en el reforzamiento diferencial correspondiente a cada posible ruta, como se observa en el esquema de la Figura 3. La conexión entre el estímulo (la comida al final) y la ruta más corta sería la más fuerte (Ruta 1), mientras que las conexiones con la Ruta 2 y la Ruta 3 serían respectivamente menos fuertes. La inclusión de las barreras A y B debilitan conexiones con las respectivas rutas bloqueadas. Con base en la jerarquía hulliana, la predicción experimental para el montaje de la Figura 1 sería la opción (A): la rata primero ensaya la conexión que le sigue en fuerza de asociación en la jerarquía (S→R2), y cuando se debilite por el bloqueo en la Barrera B, finalmente probará la conexión más débil (S→R3).
 </p>
 
 <p>
@@ -255,23 +276,32 @@
       <div class="footer-main">
         <a href="../../" class="back-to-index">← Volver a la lista de publicaciones</a>
         <p class="footer-copy">Archivo personal de escritos sobre psicología, filosofía y otras disciplinas afines.</p>
+
+      <div class="entry-actions" hidden>
+        <button type="button" class="entry-action" data-action="print">Imprimir</button>
+        <span class="sep" aria-hidden="true">·</span>
+        <button type="button" class="entry-action" data-action="share">Compartir</button>
+        <span class="entry-actions-status" role="status" aria-live="polite"></span>
+      </div>
       </div>
       <div class="footer-colophon">
-        <span class="colophon-title">Colofón</span>
-        <p>Compuesto en Alegreya.</p>
+        <span class="colophon-title">Info</span>
+        <p>Compuesto en <a href="https://htfonts.com/en/fonts/alegreya/">Alegreya</a>.</p>
 
         <p><em>Por Brian Barrera</em>&ensp;&copy; 2026.</p>
 
+        <p><a href="mailto:barreracardona17@gmail.com">barreracardona17@gmail.com</a></p>
+        
         <div class="theme-switcher">
-              <span class="switcher-label">Tema:</span>
-              <button type="button" class="theme-btn" data-set-theme="auto">auto</button>
-              <span class="sep">·</span>
-              <button type="button" class="theme-btn" data-set-theme="light">light</button>
-              <span class="sep">·</span>
-              <button type="button" class="theme-btn" data-set-theme="sepia">sepia</button>
-              <span class="sep">·</span>
-              <button type="button" class="theme-btn" data-set-theme="dark">dark</button>
-            </div>        
+          <span class="switcher-label">Tema:</span>
+          <button type="button" class="theme-btn" data-set-theme="auto">auto</button>
+          <span class="sep">·</span>
+          <button type="button" class="theme-btn" data-set-theme="light">claro</button>
+          <span class="sep">·</span>
+          <button type="button" class="theme-btn" data-set-theme="sepia">sepia</button>
+          <span class="sep">·</span>
+          <button type="button" class="theme-btn" data-set-theme="dark">oscuro</button>
+        </div> 
       </div>    
 </footer>
 </main>

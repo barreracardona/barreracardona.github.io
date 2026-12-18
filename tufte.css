@@ -1,6 +1,26 @@
 @import url('https://fonts.googleapis.com/css2?family=Alegreya+SC:ital,wght@0,400;0,500;0,700;0,800;0,900;1,400;1,500;1,700;1,800;1,900&family=Alegreya+Sans+SC:ital,wght@0,100;0,300;0,400;0,500;0,700;0,800;0,900;1,100;1,300;1,400;1,500;1,700;1,800;1,900&family=Alegreya+Sans:ital,wght@0,100;0,300;0,400;0,500;0,700;0,800;0,900;1,100;1,300;1,400;1,500;1,700;1,800;1,900&family=Alegreya:ital,wght@0,400..900;1,400..900&family=Inconsolata:wght@200..900&display=swap');
 
 /* ==========================================================================
+   STRUCTURE
+
+01. Design Tokens, Multi-Theme Engine & Global Resets
+02. Core Typography & Elements
+03. Article Typography, Headings & Epigraphs
+04. Structured List Systems (Tufte Execution)
+05. Continuous Index Ledger & Chronology Architecture
+    5b. Front Page: Featured Piece + Shelves by Genre
+06. Tables & Tabular Data (Booktabs & Tufte Standards)
+07. Base Site Header & Footer
+08. Figures, Sidenotes & Granular Captions Engine (Base Standards)
+09. Mathematical & Logical Notation (KaTeX & Alegreya Tuning - Base)
+10. Analytical Table of Contents / Outline Engine (Base Component)
+11. Bibliography & Abbreviations Engine (Base Component) <--- NEW
+12. Tier 1: Wide Desktop (> 1180px) Layout Engine
+13. Tier 2: Tablet & Mid-Width (641px – 1180px) Layout Engine
+14. Tier 3: Compact Mobile (≤ 640px) Layout Engine
+========================================================================== */
+
+/* ==========================================================================
    1. Design Tokens, Multi-Theme Engine & Global Resets
    ========================================================================== */
 
@@ -11,7 +31,13 @@
   --sans-font: "Alegreya Sans", system-ui, sans-serif;
   --sans-sc-font: "Alegreya Sans SC", system-ui, sans-serif;
   --mono-font: "Inconsolata", monospace;
+  --base-size: 1.125rem;
   --base-line-height: 1.6;
+
+  /* Rhythm: one body line, and a sidenote line of exactly 2/3 of it,
+     so three note lines always span two body lines. */
+  --lh: calc(var(--base-size) * var(--base-line-height));
+  --note-lh: calc(var(--lh) * 2 / 3);
 
   /* Locked Rem-Based Margin Architecture */
   --margin-width: 17.5rem;
@@ -23,6 +49,11 @@
   --text-heading: #111111;
   --text-muted: #666666;
   --border-color: #e0e0e0;
+  --tint: rgba(0, 0, 0, 0.03);
+  --tint-faint: rgba(0, 0, 0, 0.015);
+  --tint-strong: rgba(0, 0, 0, 0.07);
+  --ink-note: #4a4a4a;      /* sidenote ink: darker than --text-muted (8.4:1) */
+  --link-line: #aaaaaa;     /* link underline (was --border-color, 1.25:1) */
 
   color-scheme: light;
 }
@@ -35,6 +66,11 @@
     --text-heading: #f0eee9;
     --text-muted: #888580;
     --border-color: #2d2c2a;
+    --tint: rgba(255, 255, 255, 0.06);
+    --tint-faint: rgba(255, 255, 255, 0.03);
+    --tint-strong: rgba(255, 255, 255, 0.12);
+    --ink-note: #b9b6b1;
+    --link-line: #6b6863;
 
     color-scheme: dark;
   }
@@ -47,6 +83,11 @@
   --text-heading: #111111;
   --text-muted: #666666;
   --border-color: #e0e0e0;
+  --tint: rgba(0, 0, 0, 0.03);
+  --tint-faint: rgba(0, 0, 0, 0.015);
+  --tint-strong: rgba(0, 0, 0, 0.07);
+  --ink-note: #4a4a4a;      /* sidenote ink: darker than --text-muted (8.4:1) */
+  --link-line: #aaaaaa;     /* link underline (was --border-color, 1.25:1) */
 
   color-scheme: light;
 }
@@ -57,6 +98,11 @@
   --text-heading: #1c1514;
   --text-muted: #756a65;
   --border-color: #dad3c7;
+  --tint: rgba(60, 40, 20, 0.05);
+  --tint-faint: rgba(60, 40, 20, 0.025);
+  --tint-strong: rgba(60, 40, 20, 0.09);
+  --ink-note: #4d4542;
+  --link-line: #a89f95;
 
   color-scheme: light;
 }
@@ -67,6 +113,11 @@
   --text-heading: #f0eee9;
   --text-muted: #888580;
   --border-color: #2d2c2a;
+  --tint: rgba(255, 255, 255, 0.06);
+  --tint-faint: rgba(255, 255, 255, 0.03);
+  --tint-strong: rgba(255, 255, 255, 0.12);
+  --ink-note: #b9b6b1;
+  --link-line: #6b6863;
 
   color-scheme: dark;
 }
@@ -91,7 +142,7 @@ body {
   background-color: var(--bg-color);
   color: var(--text-main);
   font-family: var(--serif-font);
-  font-size: 1.125rem;
+  font-size: var(--base-size);
   line-height: var(--base-line-height);
   transition: background-color 0.25s ease, color 0.25s ease;
 }
@@ -104,6 +155,21 @@ p {
   hyphens: auto;
   -webkit-hyphens: auto;
   hyphenate-limit-chars: 6 3 3;
+  text-wrap: pretty;            /* avoids stranded last words (ignored where unsupported) */
+}
+
+h1, h2, h3, h4,
+.entry-title,
+.entry-subtitle {
+  text-wrap: balance;
+  hyphens: manual;              /* titles and the subtitle never break words */
+  -webkit-hyphens: manual;
+}
+
+figcaption,
+.sidenote,
+.marginnote {
+  text-wrap: pretty;
 }
 
 q {
@@ -119,7 +185,7 @@ q {
 }
 
 blockquote {
-  margin: 1.8rem 0 1.8rem 1.5rem;
+  margin: var(--lh) 0 var(--lh) 1.5rem;
   padding: 0;
   border: 0;
   font-style: normal;
@@ -139,7 +205,7 @@ blockquote p:last-child {
 code, kbd {
   font-family: var(--mono-font);
   font-size: 0.88em;
-  background-color: rgba(0, 0, 0, 0.03);
+  background-color: var(--tint);
   padding: 0.15em 0.35em;
   border-radius: 2px;
 }
@@ -158,10 +224,10 @@ pre {
   font-family: var(--mono-font);
   font-size: 0.85rem;
   line-height: 1.45;
-  background-color: rgba(0, 0, 0, 0.03);
+  background-color: var(--tint);
   padding: 1rem;
   overflow-x: auto;
-  margin: 1.8rem 0;
+  margin: var(--lh) 0;
 }
 
 pre code {
@@ -185,7 +251,7 @@ a:link,
 a:visited {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--border-color);
+  text-decoration-color: var(--link-line);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
   text-decoration-skip-ink: auto;
@@ -193,9 +259,16 @@ a:visited {
 }
 
 a:hover,
-a:focus {
+a:focus-visible {
   color: var(--text-heading);
   text-decoration-color: var(--text-heading);
+}
+
+a:focus-visible,
+.theme-btn:focus-visible {
+  outline: 2px solid var(--text-heading);
+  outline-offset: 3px;
+  border-radius: 1px;
 }
 
 a[href^="mailto:"] {
@@ -205,7 +278,7 @@ a[href^="mailto:"] {
 hr {
   border: 0;
   border-top: 1px solid var(--border-color);
-  margin: 3rem 0;
+  margin: calc(var(--lh) * 2) 0;
 }
 
 /* --- Line-Height Protection for Subscripts & Superscripts --- */
@@ -237,8 +310,6 @@ sup.ord {
   top: -0.4em;
   margin-left: 0.02em; /* Micro-spacing after the period */
 }
-
-
 
 /* ==========================================================================
    3. Article Typography, Headings & Epigraphs
@@ -304,8 +375,8 @@ h4 {
   font-style: italic;
   font-variant-numeric: oldstyle-nums;
   color: var(--text-heading);
-  margin-top: 2.2rem;            /* Generous top whitespace does the structural signaling */
-  margin-bottom: 0.4rem;         /* Keeps the heading anchored to its paragraph */
+  margin-top: 2.2rem;            /* Generous top whitespace does structural signaling */
+  margin-bottom: 0.4rem;         /* Keeps heading anchored to paragraph */
   line-height: 1.3;
 }
 
@@ -351,6 +422,7 @@ p.entry-lead {
 div.epigraph {
   margin-top: 3.5rem;
   margin-bottom: 3.5rem;
+  position: relative;
 }
 
 div.epigraph > blockquote {
@@ -408,7 +480,7 @@ div.epigraph > blockquote > footer > cite {
 }
 
 blockquote.dialogue {
-  margin: 2.5rem 0;
+  margin: calc(var(--lh) * 1.5) 0;
   padding: 0;
   border: none;
   background: transparent;
@@ -443,7 +515,7 @@ blockquote.dialogue p {
    ========================================================================== */
 ul.site-list,
 ol.site-list {
-  margin: 1.8rem 0;
+  margin: var(--lh) 0;
   padding: 0;
   list-style: none;
 }
@@ -491,7 +563,7 @@ ol.site-list {
 
 ol.site-list > li {
   position: relative;
-  padding-left: 2.2rem; /* Espacio reservado para los numerales */
+  padding-left: 2.2rem; /* Reserved spacing for numbers */
 }
 
 ol.site-list > li::before {
@@ -520,7 +592,7 @@ ol.site-list > li > ol.site-list {
   column-gap: 1.2rem;
   row-gap: 0.4rem;
   align-items: baseline;   /* Pins labels to line 1 of multi-line premises */
-  margin: 1.8rem 0 1.8rem 2rem; /* Indented left margin for classical alignment */
+  margin: var(--lh) 0 var(--lh) 2rem; /* Indented left margin for classical alignment */
   font-size: 0.95rem;
   line-height: 1.5;
 }
@@ -641,7 +713,7 @@ ol.site-list > li > ol.site-list {
 
 /* --- Typographic Timeline Ledger --- */
 dl.timeline-ledger {
-  margin: 2.5rem 0;
+  margin: calc(var(--lh) * 1.5) 0;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -722,12 +794,192 @@ dl.timeline-ledger {
   line-height: 1.5;
 }
 
+/* --- 5b. Front Page: Featured Piece + Shelves by Genre ------------------
+   Used by the root index.html. Order on the page: one featured piece (the
+   newest work, with its summary), then shelves by genre:
+     .index-shelf--monographs  title + three-line excerpt + margin meta
+     .index-shelf--compact     one line per piece, year · genre in margin
+     .index-shelf--notes       year + title list, two columns
+   Selectors here carry two classes on purpose, so they win over the
+   single-class .entry-margin-meta rules inside the three layout tiers
+   (sections 12–14), wherever those sit in the file.
+   ----------------------------------------------------------------------- */
+
+/* Hidden from sight, still read by screen readers and search engines */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Shelf headings: the same voice as .index-label, as a real <h2> */
+h2.index-shelf-label {
+  font-family: var(--sans-sc-font);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-style: normal;
+  text-transform: lowercase;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  color: var(--text-heading);
+  margin: 0 0 1rem 0;
+}
+
+.index-shelf {
+  margin-top: calc(var(--lh) * 2);
+}
+
+/* Featured piece: larger title, full summary, a hairline to close it.
+   The rule sits on the entry, so on wide screens it runs under the
+   margin too, like the rules of the compact shelf. */
+.index-featured .index-entry--featured {
+  margin-bottom: 0;
+  padding-bottom: calc(var(--lh) * 1.25);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.index-entry--featured .entry-item-title {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.index-entry--featured .entry-summary {
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-top: 0.5rem;
+}
+
+.index-entry--featured .entry-more {
+  margin: 0.6rem 0 0 0;
+  font-family: var(--sc-font);
+  font-size: 0.85rem;
+  text-transform: lowercase;
+  letter-spacing: 0.05em;
+}
+
+.index-entry--featured .entry-more a:link,
+.index-entry--featured .entry-more a:visited {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.index-entry--featured .entry-more a:hover {
+  color: var(--text-heading);
+}
+
+/* Monographs: show three lines of the abstract; the full text stays in
+   the HTML (and is shown whole when printed, see section 17). */
+.index-shelf--monographs .entry-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+/* Compact shelf: one hairline-ruled row per piece */
+.index-shelf--compact .index-ledger {
+  gap: 0;
+}
+
+.index-shelf--compact .index-entry {
+  margin: 0;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.index-shelf--compact .index-entry:last-child {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.index-shelf--compact .entry-item-title {
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+
+.index-shelf--compact .entry-margin-meta {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.4em;
+  margin-top: 0.15rem;
+  padding-top: 0.2rem;
+}
+
+.index-shelf--compact .meta-date::after {
+  content: "·";
+  margin-left: 0.4em;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.index-shelf--compact .entry-margin-meta .meta-note {
+  flex-basis: 100%;
+  margin-top: 0.1rem;
+}
+
+/* Notes: year hanging to the left of each title, two columns */
+ul.index-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2;
+  column-gap: var(--margin-gap);
+}
+
+ul.index-notes li {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  align-items: baseline;
+  break-inside: avoid;
+  margin: 0 0 0.6rem 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+ul.index-notes .meta-date {
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: oldstyle-nums;
+  color: var(--text-heading);
+}
+
+ul.index-notes a:link,
+ul.index-notes a:visited {
+  color: var(--text-heading);
+  text-decoration: none;
+}
+
+ul.index-notes a:hover,
+ul.index-notes a:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--link-line);
+}
+
+/* Phones: smaller featured title, notes in one column */
+@media (max-width: 640px) {
+  .index-entry--featured .entry-item-title {
+    font-size: 1.4rem;
+  }
+
+  ul.index-notes {
+    columns: 1;
+  }
+}
+
 /* ==========================================================================
    6. Tables & Tabular Data (Booktabs & Tufte Standards)
    ========================================================================== */
 .table-container {
   position: relative;
-  margin: 2.5rem 0;
+  margin: calc(var(--lh) * 1.5) 0;
   width: 100%;
 }
 
@@ -761,7 +1013,6 @@ table thead th {
   font-size: 0.8em;
   letter-spacing: 0.06em;
   text-transform: lowercase;
-  letter-spacing: 0.05em;
   color: var(--text-heading);
   padding: 0.5rem 1rem;
   vertical-align: bottom;
@@ -951,11 +1202,53 @@ table tfoot .note-label {
   user-select: none;
 }
 
+/* --- Article Actions (Imprimir · Compartir) --- */
+/* Lives in .footer-main, mirroring the theme switcher in the colophon:
+   same size, same small caps, same muted voice. No display rule here, so
+   the HTML `hidden` attribute keeps working until tufte.js reveals it. */
+.entry-actions {
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-variant-numeric: oldstyle-nums;
+}
+
+.entry-actions .entry-action {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--sc-font);
+  font-size: 0.85rem;
+  text-transform: lowercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.entry-actions .entry-action:hover,
+.entry-actions .entry-action:focus-visible {
+  color: var(--text-heading);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.entry-actions .sep {
+  margin: 0 0.35em;
+  user-select: none;
+}
+
+.entry-actions-status {
+  margin-left: 0.75em;
+  font-style: italic;
+}
+
 /* ==========================================================================
    8. Figures, Sidenotes & Granular Captions Engine (Base Standards)
    ========================================================================== */
 figure {
-  margin: 2.5rem 0;
+  margin: calc(var(--lh) * 1.5) 0;
   padding: 0;
   position: relative;
 }
@@ -970,7 +1263,7 @@ figure img {
 figcaption {
   font-family: var(--serif-font);
   font-size: 0.85rem;
-  line-height: 1.4;
+  line-height: var(--note-lh);
   color: var(--text-muted);
   font-style: normal;
 }
@@ -1042,16 +1335,11 @@ label.margin-toggle.sidenote-number {
   color: var(--text-heading);
 }
 
-/* Numeral-less Margin Notes Base */
+/* Base Margin Note Class (Desktop overrides in Section 12) */
 .marginnote {
-  float: right;
-  clear: right;
-  margin-right: calc(-1 * (var(--margin-width) + var(--margin-gap)));
-  width: var(--margin-width);
-  margin-top: 0.2rem;
   font-size: 0.85rem;
-  line-height: 1.38;
-  color: var(--text-muted);
+  line-height: var(--note-lh);
+  color: var(--ink-note);
   text-align: left;
 }
 
@@ -1096,7 +1384,7 @@ span.katex {
 
 /* 2. Display Block KaTeX Container */
 .katex-display {
-  margin: 1.8rem 0;
+  margin: var(--lh) 0;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.2rem 0;
@@ -1139,12 +1427,12 @@ span.katex {
    ========================================================================== */
 .entry-toc {
   font-size: 0.85rem;
-  line-height: 1.4;
+  line-height: var(--note-lh);
   color: var(--text-muted);
 }
 
 .entry-toc .toc-title {
-  font-family: var(--sans-sc-font); /* Swapped to Alegreya Sans SC */
+  font-family: var(--sans-sc-font);
   font-size: 0.85rem;
   font-weight: 700;
   text-transform: lowercase;
@@ -1220,7 +1508,7 @@ span.katex {
 }
 
 dl.abbreviations-list {
-  margin: 1.8rem 0;
+  margin: var(--lh) 0;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
@@ -1272,7 +1560,7 @@ dl.abbreviations-list dd .author {
 ul.bibliography-list {
   list-style: none;
   padding: 0;
-  margin: 1.8rem 0;
+  margin: var(--lh) 0;
 }
 
 ul.bibliography-list > li {
@@ -1310,7 +1598,7 @@ ul.bibliography-list .ref-doi a:visited {
   font-family: var(--mono-font);
   font-size: 0.8em;
   color: var(--text-muted);
-  background-color: rgba(0, 0, 0, 0.035);
+  background-color: var(--tint);
   padding: 0.15em 0.45em;
   border-radius: 2px;
   text-decoration: none;
@@ -1320,7 +1608,7 @@ ul.bibliography-list .ref-doi a:visited {
 ul.bibliography-list .ref-doi a:hover,
 ul.bibliography-list .ref-doi a:focus {
   color: var(--text-heading);
-  background-color: rgba(0, 0, 0, 0.07);
+  background-color: var(--tint-strong);
 }
 
 /* Sub-Layer In-Column Annotation */
@@ -1346,7 +1634,11 @@ ul.bibliography-list .ref-annotation {
     align-content: start;
   }
 
-  .text-container {
+  /* Establish positioning context for main text column */
+  .text-container,
+  article,
+  main,
+  .entry-header {
     grid-column: 2;
     position: relative;
   }
@@ -1360,28 +1652,42 @@ ul.bibliography-list .ref-annotation {
     pointer-events: none;
   }
 
-  .sidenote {
-    float: right;
-    clear: right;
-    margin-right: calc(-1 * (var(--margin-width) + var(--margin-gap)));
+  /* --- Pure CSS Native Line-Box Alignment --- */
+  .sidenote,
+  .marginnote,
+  .entry-metadata,
+  .entry-toc,
+  div.epigraph.epigraph-margin > blockquote,
+  figure.figure-margin,
+  figure.figure-full figcaption.caption-margin {
+    position: absolute;
+    left: calc(100% + var(--margin-gap));
     width: var(--margin-width);
+    float: none !important;
+    clear: none !important;
+    margin-right: 0 !important;
+    margin-top: 0;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  .sidenote,
+  .marginnote {
     font-size: 0.85rem;
-    line-height: 1.38;
-    color: var(--text-muted);
+    line-height: var(--note-lh);
+    color: var(--ink-note);
     font-style: normal;
     text-align: left;
   }
 
   .entry-metadata {
-    position: absolute;
     top: 0.25rem;
-    left: calc(100% + var(--margin-gap));
-    width: var(--margin-width);
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
     font-size: 0.85rem;
-    line-height: 1.38;
+    line-height: var(--note-lh);
     color: var(--text-muted);
   }
 
@@ -1390,7 +1696,7 @@ ul.bibliography-list .ref-annotation {
   }
 
   .entry-metadata .meta-label {
-    font-family: var(--sans-sc-font); /* Crisp administrative metadata */
+    font-family: var(--sans-sc-font);
     font-size: 0.85rem;
     text-transform: lowercase;
     letter-spacing: 0.04em;
@@ -1426,13 +1732,10 @@ ul.bibliography-list .ref-annotation {
     font-variant-numeric: oldstyle-nums;
   }
 
-div.epigraph.epigraph-margin > blockquote {
-  position: absolute;
-  left: calc(100% + var(--margin-gap));
-  width: var(--margin-width);
-  margin-left: 0;
-  max-width: none;
-}
+  div.epigraph.epigraph-margin > blockquote {
+    margin-left: 0;
+    max-width: none;
+  }
 
   .index-entry {
     display: grid;
@@ -1480,7 +1783,7 @@ div.epigraph.epigraph-margin > blockquote {
   /* --- 4-Arrangement Figure Engine Rules --- */
   figure.figure-main {
     width: 100%;
-    margin: 2.5rem 0;
+    margin: calc(var(--lh) * 1.5) 0;
   }
 
   figure.figure-main figcaption {
@@ -1489,7 +1792,7 @@ div.epigraph.epigraph-margin > blockquote {
   }
 
   figure.figure-main-margin {
-    margin: 2.5rem 0;
+    margin: calc(var(--lh) * 1.5) 0;
     display: grid;
     grid-template-columns: 1fr var(--margin-width);
     column-gap: var(--margin-gap);
@@ -1508,11 +1811,6 @@ div.epigraph.epigraph-margin > blockquote {
   }
 
   figure.figure-margin {
-    float: right;
-    clear: right;
-    margin-right: calc(-1 * (var(--margin-width) + var(--margin-gap)));
-    width: var(--margin-width);
-    margin-top: 0.3rem;
     margin-bottom: 1.5rem;
   }
 
@@ -1521,9 +1819,8 @@ div.epigraph.epigraph-margin > blockquote {
   }
 
   figure.figure-full {
-    clear: right;
     width: 100%;
-    margin: 2.5rem 0;
+    margin: calc(var(--lh) * 1.5) 0;
   }
 
   figure.figure-full img {
@@ -1537,10 +1834,6 @@ div.epigraph.epigraph-margin > blockquote {
   }
 
   figure.figure-full figcaption.caption-margin {
-    float: right;
-    clear: right;
-    margin-right: calc(-1 * (var(--margin-width) + var(--margin-gap)));
-    width: var(--margin-width);
     margin-top: 0.75rem;
   }
 
@@ -1548,7 +1841,6 @@ div.epigraph.epigraph-margin > blockquote {
   .table-container.table-full {
     width: calc(100% + var(--margin-width) + var(--margin-gap));
     max-width: calc(100% + var(--margin-width) + var(--margin-gap));
-    clear: right;
     overflow: hidden;
   }
 
@@ -1567,10 +1859,6 @@ div.epigraph.epigraph-margin > blockquote {
 
   /* --- TOC Margin Track Docking --- */
   .entry-toc {
-    position: absolute;
-    top: 9.5rem;
-    left: calc(100% + var(--margin-gap));
-    width: var(--margin-width);
     margin: 0;
     padding-top: 0.85rem;
     border-top: 1px dashed var(--border-color);
@@ -1582,11 +1870,27 @@ div.epigraph.epigraph-margin > blockquote {
     grid-template-columns: 1fr var(--margin-width);
     column-gap: var(--margin-gap);
     width: calc(100% + var(--margin-width) + var(--margin-gap));
-    align-items: start;
+    align-items: stretch;        /* both columns as tall as the taller one */
   }
 
+  /* Left column mirrors the colophon: same line rhythm at the top, and the
+     article actions pushed to the bottom, level with the theme switcher. */
   .footer-main {
     grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .footer-main .back-to-index {
+    display: block;
+    line-height: 1.38;
+  }
+
+  .footer-main .entry-actions {
+    margin-top: auto;
+    line-height: 1.38;           /* same as the colophon, so both rows share a baseline */
+    padding-top: 1.5rem;         /* keeps the 1.5rem gap when the column is the taller one */
   }
 
   .footer-colophon {
@@ -1635,7 +1939,7 @@ div.epigraph.epigraph-margin > blockquote {
     margin-bottom: 2.5rem;
   }
 
-  /* Interactive Toggle Markers Parity Engine (Specificity Fix) */
+  /* Interactive Toggle Markers Parity Engine */
   .sidenote-number,
   label.margin-toggle,
   label.margin-toggle:not(.sidenote-number) {
@@ -1659,6 +1963,7 @@ div.epigraph.epigraph-margin > blockquote {
 
   .sidenote {
     display: none;
+    position: static;
     float: none;
     clear: none;
     margin-right: 0;
@@ -1666,10 +1971,10 @@ div.epigraph.epigraph-margin > blockquote {
     margin: 0.75rem 0 1rem 0;
     padding: 0.6rem 0 0.6rem 1rem;
     border-left: 2px solid var(--border-color);
-    background-color: rgba(0, 0, 0, 0.015);
+    background-color: var(--tint-faint);
     font-size: 0.875rem;
     line-height: 1.42;
-    color: var(--text-muted);
+    color: var(--ink-note);
   }
 
   .sidenote-toggle:checked + .sidenote {
@@ -1678,6 +1983,7 @@ div.epigraph.epigraph-margin > blockquote {
 
   .marginnote {
     display: none;
+    position: static;
     float: none;
     margin-right: 0;
     width: 100%;
@@ -1747,6 +2053,7 @@ div.epigraph.epigraph-margin > blockquote {
   figure.figure-full,
   figure.figure-margin {
     display: block;
+    position: static;
     width: 100%;
     margin: 2rem 0;
   }
@@ -1762,6 +2069,7 @@ div.epigraph.epigraph-margin > blockquote {
   figure.figure-margin figcaption,
   figure.figure-full figcaption.caption-main,
   figure.figure-full figcaption.caption-margin {
+    position: static;
     float: none;
     clear: none;
     margin-right: 0;
@@ -1866,7 +2174,7 @@ div.epigraph.epigraph-margin > blockquote {
     margin: 2rem 0;
   }
 
-  /* Interactive Toggle Markers Parity Engine (Specificity Fix) */
+  /* Interactive Toggle Markers Parity Engine */
   .sidenote-number,
   label.margin-toggle,
   label.margin-toggle:not(.sidenote-number) {
@@ -1890,17 +2198,18 @@ div.epigraph.epigraph-margin > blockquote {
 
   .sidenote {
     display: none;
+    position: static;
     float: none;
     clear: none;
     margin-right: 0;
     width: 100%;
     font-size: 0.875rem;
     line-height: 1.42;
-    color: var(--text-muted);
+    color: var(--ink-note);
     padding: 0.6rem 0 0.6rem 1rem;
     margin: 0.75rem 0;
     border-left: 2px solid var(--border-color);
-    background-color: rgba(0, 0, 0, 0.015);
+    background-color: var(--tint-faint);
     text-align: left;
   }
 
@@ -1910,6 +2219,7 @@ div.epigraph.epigraph-margin > blockquote {
 
   .marginnote {
     display: none;
+    position: static;
     float: none;
     margin-right: 0;
     width: 100%;
@@ -2002,6 +2312,7 @@ div.epigraph.epigraph-margin > blockquote {
   figure.figure-full,
   figure.figure-margin {
     display: block;
+    position: static;
     width: 100%;
     margin: 2rem 0;
   }
@@ -2017,6 +2328,7 @@ div.epigraph.epigraph-margin > blockquote {
   figure.figure-margin figcaption,
   figure.figure-full figcaption.caption-main,
   figure.figure-full figcaption.caption-margin {
+    position: static;
     float: none;
     clear: none;
     margin-right: 0;
@@ -2081,5 +2393,311 @@ div.epigraph.epigraph-margin > blockquote {
     display: block;
     margin-bottom: 0.25rem;
     color: var(--text-heading);
+  }
+}
+/* ==========================================================================
+   15. Keyboard Access for Tap-to-Open Notes (≤ 1180px)
+   The checkboxes were display:none, which removes them from the tab order.
+   Here they stay focusable but invisible, and the visible number gets a ring.
+   Assumes markup order: <label class="sidenote-number"> <input> <span class="sidenote">.
+   ========================================================================== */
+@media (max-width: 1180px) {
+  input.sidenote-toggle,
+  input.margin-toggle {
+    display: block;
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .sidenote-number:has(+ input:focus-visible),
+  label.margin-toggle:has(+ input:focus-visible) {
+    outline: 2px solid var(--text-heading);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+/* ==========================================================================
+   16. Reduced Motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   17. Print / Save as PDF
+   Always light ink on white, whatever theme is active. Sidenotes become
+   floated margin notes (the classic Tufte print layout), so no JS is needed
+   and nothing is hidden behind a toggle. Kept last so it wins ties with the
+   tier rules above.
+   ========================================================================== */
+/* No page size: each reader's browser uses its own paper (Letter, A4…). */
+@page {
+  margin: 20mm 16mm 22mm 20mm;
+}
+
+@media print {
+  html:root:not(#print) {
+    --bg-color: #ffffff;
+    --text-main: #1a1a1a;
+    --text-heading: #000000;
+    --text-muted: #555555;
+    --border-color: #cccccc;
+    --tint: rgba(0, 0, 0, 0.04);
+    --tint-faint: rgba(0, 0, 0, 0.02);
+    --tint-strong: rgba(0, 0, 0, 0.08);
+    --ink-note: #333333;
+    --link-line: #888888;
+    color-scheme: light;
+  }
+
+  body {
+    font-size: 10.5pt;
+    transition: none;
+  }
+
+  .nav-links,
+  .theme-switcher,
+  .back-to-index,
+  .entry-toc,
+  .entry-actions {
+    display: none !important;
+  }
+
+  .page-wrapper {
+    display: block;
+    padding: 0;
+    min-height: 0;
+  }
+
+  .text-container,
+  .site-header,
+  .site-footer {
+    width: 58%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .site-footer {
+    display: block;
+    break-inside: avoid;
+  }
+
+  .footer-colophon {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  /* Margin notes: float into the right-hand margin */
+  .sidenote,
+  .marginnote,
+  .entry-metadata,
+  div.epigraph.epigraph-margin > blockquote,
+  figure.figure-margin {
+    display: block !important;
+    position: static;
+    float: right;
+    clear: right;
+    width: 55%;
+    margin: 0 -65% 0.75rem 0 !important;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 8.5pt;
+    line-height: 1.35;
+    transform: none !important;
+  }
+
+  .sidenote,
+  .marginnote {
+    color: var(--ink-note);
+  }
+
+  /* Metadata: beside the title, as on screen. The header becomes a two-column
+     grid as wide as text column + margin (165%), so the metadata sits in the
+     sidenote track (10% gap, 55% wide) and the header grows to the taller of
+     the two columns: nothing below can run into it. Pages whose header has
+     no .entry-metadata are left as they were. */
+  .entry-header:has(> .entry-metadata) {
+    display: grid;
+    grid-template-columns: minmax(0, 100fr) minmax(0, 55fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 6.06%;           /* 10 / 165: the sidenotes' gap */
+    align-items: start;
+    width: 165%;
+  }
+
+  .entry-header:has(> .entry-metadata) > * {
+    grid-column: 1;
+  }
+
+  .entry-header:has(> .entry-metadata) > .entry-metadata {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    position: static;
+    float: none;
+    width: auto;
+    margin: 0.25rem 0 0 !important;
+    display: flex !important;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  /* Figures stay in the text column; captions flow beneath
+     (except figure-full, which spans into the margin, see below) */
+  figure,
+  figure.figure-main,
+  figure.figure-main-margin {
+    display: block;
+    position: static;
+    width: 100%;
+    margin: 1.2rem 0;
+    break-inside: avoid;
+  }
+
+  figure.figure-main-margin img,
+  figure img {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  figure figcaption,
+  figure.figure-main-margin figcaption {
+    position: static;
+    float: none;
+    width: 100%;
+    margin: 0.5rem 0 0 0 !important;
+    font-size: 8.5pt;
+    line-height: 1.35;
+  }
+
+  /* Wide elements span text column + margin, as on screen.
+     165% = the 100% column plus the 65% the floated margin notes reach
+     (margin-right: -65% above), so their right edges line up. */
+  figure.figure-full {
+    display: block;
+    position: static;
+    width: 165%;
+    max-width: none;
+    margin: 1.2rem 0;
+    break-inside: avoid;
+  }
+
+  figure.figure-full img {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Both caption types sit under the image, back at the text column's
+     width (100 / 165 = 60.6%). */
+  figure.figure-full figcaption.caption-main,
+  figure.figure-full figcaption.caption-margin {
+    position: static;
+    float: none;
+    width: 60.6%;
+    margin: 0.5rem 0 0 0 !important;
+    font-size: 8.5pt;
+    line-height: 1.35;
+    transform: none !important;
+  }
+
+  .table-container {
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+    break-inside: avoid;
+  }
+
+  .table-container.table-full {
+    width: 165%;
+    max-width: none;
+    overflow: visible;
+    break-inside: avoid;
+  }
+
+  .table-container.table-full table {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Drop the tablet/mobile column minimums (they would push the table past
+     the page) and use the desktop proportions instead. */
+  table .col-prose {
+    min-width: 0;
+    width: 42%;
+  }
+
+  table .col-md {
+    min-width: 0;
+    width: 25%;
+  }
+
+  /* Table text at margin-note size, so a full-width table keeps the
+     proportions it has on screen and fits on one page. */
+  .table-container table {
+    font-size: 8.5pt;
+    line-height: 1.35;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  h2, h3, h4 {
+    break-after: avoid;
+  }
+
+  blockquote,
+  pre,
+  .logical-argument {
+    break-inside: avoid;
+  }
+
+  a:link,
+  a:visited {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .entry-bibliography a[href^="http"]::after,
+  .entry-abbreviations a[href^="http"]::after {
+    content: " <" attr(href) ">";
+    font-size: 0.85em;
+    color: var(--text-muted);
+    word-break: break-all;
+  }
+
+  /* Front page: print the monograph abstracts whole, drop the
+     "Leer" link (the title already carries it). */
+  .index-shelf--monographs .entry-summary {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+    overflow: visible;
+  }
+
+  .index-entry--featured .entry-more {
+    display: none;
+  }
+
+  /* Short rows stay whole; long monograph abstracts may break across
+     pages rather than leave a half-empty page behind. */
+  .index-shelf--compact .index-entry,
+  ul.index-notes li {
+    break-inside: avoid;
+  }
+
+  h2.index-shelf-label {
+    break-after: avoid;
   }
 }

@@ -1,11 +1,44 @@
+<!-- =========================================================
+  Common section 
+========================================================= -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tras la tranquilidad - Conceptos y Argumentos</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('tufte-theme');
+        if (t === 'light' || t === 'sepia' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
 
-  <link rel="stylesheet" href="../../tufte_2.css">
+  <title>Tras la tranquilidad – Conceptos y Argumentos</title>
+
+  <meta name="description" content="Comparación del escepticismo pirrónico (en Sexto Empírico) y el pragmatismo clásico (en William James), con especial énfasis en lo que pueden enseñarlos acerca de las crencias humanas.">
+
+  <link rel="canonical" href="https://barreracardona.github.io/monographs/2024-after-tranquility/">
+
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <!-- Preview info -->
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Conceptos y Argumentos">
+  <meta property="og:title" content="Tras la Tranquilidad: Éticas de la creencia y terapias filosóficas de Sexto Empírico y William James">
+  <meta property="og:description" content="¿Qué tan incorrecto (o irracional, o poco práctico) puede ser mantener creencias sin tener pruebas suficientes de ellas? ¿Qué tan correcto (o racional, o prudente) puede ser procurar mantener creencias sobre la base de pruebas, y negarlas en ausencia de pruebas? En esta investigación respondo a preguntas de esta índole.">
+  <meta property="og:url" content="https://barreracardona.github.io/monographs/2024-after-tranquility/">
+  <!-- Preview info -->
+
+  <link rel="stylesheet" href="../../tufte.css">
+
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 
   <!-- Core Layout Engine -->
@@ -22,17 +55,10 @@
       throwOnError: false
     }); if (window.resolveMarginTrack) window.resolveMarginTrack();">
   </script>
-
-  <!-- Anti-Flicker Theme Script -->
-  <script>
-    (function() {
-      const saved = localStorage.getItem('tufte-theme');
-      if (saved && saved !== 'auto') {
-        document.documentElement.setAttribute('data-theme', saved);
-      }
-    })();
-  </script>
 </head>
+<!-- =========================================================
+  Common section 
+========================================================= -->
 
 <body>
 
@@ -97,7 +123,7 @@
 <h2>Filosofía, flexibilidad psicológica y salud mental</h2>
 
 <p>
-  Los protagonistas de esta monografía, el escepticismo y el pragmatismo, han recibido tantas y tan variadas definiciones a lo largo de la historia de la filosofía (incluso por fera de ella), que en principio huelga tener claridad sobre el tratamiento que les daré aquí. Salvo que indique lo contrario, hablaré de <q>escéptico</q> y <q>escepticismo</q> para referirme al escepticismo <em>pirrónico</em> de la antigüedad, tal como se le retrata en las obras &ndash;neopirrónicas&ndash; de Sexto Empírico que han sobrevivido. Asimismo, con <q>pragmatista</q> y <q>pragmatismo</q> me referiré por lo general al pragmatismo <em>clásico</em> encabezado por William James. Mi propósito en esta monografía es llevar a cabo un estudio comparativo de ambas filosofías, con especial énfasis sobre lo que pueden enseñarnos acerca de las creencias humanas: qué son y cómo funcioonan; el modo en que nos afectan emocionalmente; y si podemos o incluso si <em>debemos</em> hacer algo con algunas de ellas.
+  Los protagonistas de esta monografía, el escepticismo y el pragmatismo, han recibido tantas y tan variadas definiciones a lo largo de la historia de la filosofía (incluso por fuera de ella), que en principio huelga tener claridad sobre el tratamiento que les daré aquí. Salvo que indique lo contrario, hablaré de <q>escéptico</q> y <q>escepticismo</q> para referirme al escepticismo <em>pirrónico</em> de la antigüedad, tal como se le retrata en las obras &ndash;neopirrónicas&ndash; de Sexto Empírico que han sobrevivido. Asimismo, con <q>pragmatista</q> y <q>pragmatismo</q> me referiré por lo general al pragmatismo <em>clásico</em> encabezado por William James. Mi propósito en esta monografía es llevar a cabo un estudio comparativo de ambas filosofías, con especial énfasis sobre lo que pueden enseñarnos acerca de las creencias humanas: qué son y cómo funcionan; el modo en que nos afectan emocionalmente; y si podemos o incluso si <em>debemos</em> hacer algo con algunas de ellas.
 </p>
 
 <p>
@@ -105,15 +131,15 @@
 </p>
 
 <p>
-  En el primer capítulo defiendo la posibilidad de una ética de la creencia en las escrituras de Sexto Empírico, y explico en qué <em>podría</em> consistir dicha ética. Para ello, en primer lugar ezpongo las principales elementos de la filosofía pirrónica (tal como la presenta Sexto), resaltando su auto-declarada utilidad como una forma de orientarnos en la vida, con la que podamos purgarnos de dogmatismos y llevar una vida tranquila. A continuación, presento y evalúo los principales argumentos, aceptados explícita o implícitamente por la mayoría de comentariastas reseñados, según los cuales es imposible que un pirrónico pueda seguir reglas de creencia (sin comprometer su pirronismo). En contraste, propongo que las <i>biôtikê têrêsis</i> son plausiblemente aptas para servir al pirrónico como fuentes de normatividad doxástica. Por último, estudio la funcionalidad de los <i>tropoi</i> pirrónicos en el marco de esta lectura alternativa, centrada en sus aspectos prácticos. Al ginal, sostengo que la ética de la creencia de un pirrónico consiste en la flexibilización de los cánones de racionalidad, así como en la consecuente inhibición de nuestras naturales tendencias dogmáticas.
+  En el primer capítulo defiendo la posibilidad de una ética de la creencia en las escrituras de Sexto Empírico, y explico en qué <em>podría</em> consistir dicha ética. Para ello, en primer lugar expongo las principales elementos de la filosofía pirrónica (tal como la presenta Sexto), resaltando su auto-declarada utilidad como una forma de orientarnos en la vida, con la que podamos purgarnos de dogmatismos y llevar una vida tranquila. A continuación, presento y evalúo los principales argumentos, aceptados explícita o implícitamente por la mayoría de comentaristas reseñados, según los cuales es imposible que un pirrónico pueda seguir reglas de creencia (sin comprometer su pirronismo). En contraste, propongo que las <i>biôtikê têrêsis</i> son plausiblemente aptas para servir al pirrónico como fuentes de normatividad doxástica. Por último, estudio la funcionalidad de los <i>tropoi</i> pirrónicos en el marco de esta lectura alternativa, centrada en sus aspectos prácticos. Al final, sostengo que la ética de la creencia de un pirrónico consiste en la flexibilización de los cánones de racionalidad, así como en la consecuente inhibición de nuestras naturales tendencias dogmáticas.
 </p>
 
 <p>
-  En el segundo capítulo analizo los argumentos de James contra el intelectualismo en filosofía, y defiendo la <em>plausibilidad</em> de la concepción pragmatista de la verdads. En primer lugar, reconstruyo los argumentos filosóficos que podemos encontrar en la psicología de James, sobretodo en su distinción entre perceptos y conceptos, y su modelo triádico de la mente. En estas teorías de hallan las bases para el permisivismo doxástico, el pluralismo epistémico y moral, y el contextualismo que James parecía defender. Después, presento el métido pragmático de las consecuencias y examino una a una las principales críticas que ha recibido. Conlcluyo que ninguna de dichas críticas es suficientemente sólida o procedente, y que la concepción pragmática de la verdad merece más atención de la que ha recibido. En la última sección analizo otra serie de argumentos en favor de la permisibilidad doxástica que también pueden extraerse de la obra de James. En especial, me concentro en la concepción pragmatista de la fe. Allí muestro por qué los escritos morales de James se interpretan mejor como lo que considero una ética exhortatoria hacia la auto-transformación. 
+  En el segundo capítulo analizo los argumentos de James contra el intelectualismo en filosofía, y defiendo la <em>plausibilidad</em> de la concepción pragmatista de la verdades. En primer lugar, reconstruyo los argumentos filosóficos que podemos encontrar en la psicología de James, sobretodo en su distinción entre perceptos y conceptos, y su modelo triádico de la mente. En estas teorías de hallan las bases para el permisivismo doxástico, el pluralismo epistémico y moral, y el contextualismo que James parecía defender. Después, presento el método pragmático de las consecuencias y examino una a una las principales críticas que ha recibido. Concluyo que ninguna de dichas críticas es suficientemente sólida o procedente, y que la concepción pragmática de la verdad merece más atención de la que ha recibido. En la última sección analizo otra serie de argumentos en favor de la permisibilidad doxástica que también pueden extraerse de la obra de James. En especial, me concentro en la concepción pragmatista de la fe. Allí muestro por qué los escritos morales de James se interpretan mejor como lo que considero una ética exhortatoria hacia la auto-transformación. 
 </p>
 
 <p>
-  En el último capítulo me ocupo propiamente de comprarar y contrastar las filosofías de Sexto y James, al menos tal y como han sido presentadas en los primeros dos capítulos de este trabajo. Para ello, en la primera mitad del capítulo me encargo de revisar críticamente los argumentos presentados has ahora en favor y encontra de la compativilidad e incompatibilidad entre las filosofías estudiadas. Allí señalo que una mejor forma de estudiar las relaciones entre Sexto y James &mdash;una forma que ha sido descuidada en la literatura revisada&mdash; es atendiendo a las conexiones <em>realmente</em> históricas que podemos encontrar entre la tradición pirrónica antigua y la pragmatista del siglo <span class="inline-sc">XX</span>. En la segunda mitad del capítulo esbozo algunas semejanzas entre ambas filosofías y un enfoque psicoterpéutico contemporáneo.  Con base en esto, argumento en favor de la plausibilidad de la tesis histórica según la cual es posible que Sexto y James (u otros practicantes del escepticismo y el pragmatismo como lo entendían estos dos personajes) se hayn beneficiado de sus filosofías, aunque critico las limitaciones de versiones fuertes de la tesis psicológica que propone que también <em>nosotros hoy</em> tendríamos suficente con estas filosofías en lugar de las psicoterapias.
+  En el último capítulo me ocupo propiamente de comparar y contrastar las filosofías de Sexto y James, al menos tal y como han sido presentadas en los primeros dos capítulos de este trabajo. Para ello, en la primera mitad del capítulo me encargo de revisar críticamente los argumentos presentados hasta ahora en favor y en contra de la compatibilidad e incompatibilidad entre las filosofías estudiadas. Allí señalo que una mejor forma de estudiar las relaciones entre Sexto y James &mdash;una forma que ha sido descuidada en la literatura revisada&mdash; es atendiendo a las conexiones <em>realmente</em> históricas que podemos encontrar entre la tradición pirrónica antigua y la pragmatista del siglo <span class="inline-sc">XX</span>. En la segunda mitad del capítulo esbozo algunas semejanzas entre ambas filosofías y un enfoque psicoterapéutico contemporáneo.  Con base en esto, argumento en favor de la plausibilidad de la tesis histórica según la cual es posible que Sexto y James (u otros practicantes del escepticismo y el pragmatismo como lo entendían estos dos personajes) se hayn beneficiado de sus filosofías, aunque critico las limitaciones de versiones fuertes de la tesis psicológica que propone que también <em>nosotros hoy</em> tendríamos suficiente con estas filosofías en lugar de las psicoterapias.
 </p>
 
 <p>
@@ -294,23 +320,32 @@
       <div class="footer-main">
         <a href="../../" class="back-to-index">← Volver a la lista de publicaciones</a>
         <p class="footer-copy">Archivo personal de escritos sobre psicología, filosofía y otras disciplinas afines.</p>
+
+      <div class="entry-actions" hidden>
+        <button type="button" class="entry-action" data-action="print">Imprimir</button>
+        <span class="sep" aria-hidden="true">·</span>
+        <button type="button" class="entry-action" data-action="share">Compartir</button>
+        <span class="entry-actions-status" role="status" aria-live="polite"></span>
+      </div>
       </div>
       <div class="footer-colophon">
-        <span class="colophon-title">Colofón</span>
-        <p>Compuesto en Alegreya.</p>
+        <span class="colophon-title">Info</span>
+        <p>Compuesto en <a href="https://htfonts.com/en/fonts/alegreya/">Alegreya</a>.</p>
 
         <p><em>Por Brian Barrera</em>&ensp;&copy; 2026.</p>
 
+        <p><a href="mailto:barreracardona17@gmail.com">barreracardona17@gmail.com</a></p>
+        
         <div class="theme-switcher">
-              <span class="switcher-label">Tema:</span>
-              <button type="button" class="theme-btn" data-set-theme="auto">auto</button>
-              <span class="sep">·</span>
-              <button type="button" class="theme-btn" data-set-theme="light">light</button>
-              <span class="sep">·</span>
-              <button type="button" class="theme-btn" data-set-theme="sepia">sepia</button>
-              <span class="sep">·</span>
-              <button type="button" class="theme-btn" data-set-theme="dark">dark</button>
-            </div>        
+          <span class="switcher-label">Tema:</span>
+          <button type="button" class="theme-btn" data-set-theme="auto">auto</button>
+          <span class="sep">·</span>
+          <button type="button" class="theme-btn" data-set-theme="light">claro</button>
+          <span class="sep">·</span>
+          <button type="button" class="theme-btn" data-set-theme="sepia">sepia</button>
+          <span class="sep">·</span>
+          <button type="button" class="theme-btn" data-set-theme="dark">oscuro</button>
+        </div> 
       </div>    
 </footer>
 </main>
