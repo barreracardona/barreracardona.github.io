@@ -129,9 +129,9 @@
   box-sizing: border-box;
 }
 
-/* Document Counter Context Baseline */
+/* Document Counter Context Baseline
+   (not on article: sidenotes inside a timeline would restart at 1) */
 body,
-article,
 .text-container {
   counter-reset: sidenote-counter;
 }
@@ -179,7 +179,7 @@ q {
 
 .inline-sc {
   font-family: var(--sc-font);
-  font-size: 0.92em;
+  /* font-size: 0.92em; */
   text-transform: lowercase;
   letter-spacing: 0.05em;
 }
@@ -412,7 +412,7 @@ var {
 }
 
 p.entry-lead {
-  font-size: 1.1rem;
+  font-size: 1.2rem;             /* a step above the 1.125rem body text */
   line-height: 1.5;
   color: var(--text-heading);
   margin-bottom: 2rem;
@@ -1019,9 +1019,9 @@ table thead th {
   border-bottom: 1px solid var(--text-heading);
 }
 
+/* Heavy top rule: on the head, or on the first row of a table with no head */
 table thead tr:first-child th,
-table > tr:first-child td,
-table > tbody > tr:first-child td {
+table:not(:has(thead)) > tbody > tr:first-child td {
   border-top: 1.5px solid var(--text-heading);
 }
 
@@ -1828,8 +1828,9 @@ ul.bibliography-list .ref-annotation {
     max-width: none;
   }
 
+  /* caption-main as wide as its figure (column + gap + margin) */
   figure.figure-full figcaption.caption-main {
-    width: 100%;
+    width: calc(100% + var(--margin-width) + var(--margin-gap));
     margin-top: 0.75rem;
   }
 
@@ -1989,7 +1990,7 @@ ul.bibliography-list .ref-annotation {
     width: 100%;
   }
 
-  input.margin-toggle:checked ~ .marginnote {
+  input.margin-toggle:checked + .marginnote {
     display: block;
     margin-top: 1rem;
     margin-bottom: 1rem;
@@ -2080,6 +2081,8 @@ ul.bibliography-list .ref-annotation {
     line-height: 1.4;
   }
 
+  /* A table wider than the column scrolls inside its own box */
+  .table-container,
   .table-container.table-full {
     width: 100%;
     overflow-x: auto;
@@ -2225,7 +2228,7 @@ ul.bibliography-list .ref-annotation {
     width: 100%;
   }
 
-  input.margin-toggle:checked ~ .marginnote {
+  input.margin-toggle:checked + .marginnote {
     display: block;
     margin-top: 1rem;
     margin-bottom: 1rem;
@@ -2339,6 +2342,8 @@ ul.bibliography-list .ref-annotation {
     line-height: 1.4;
   }
 
+  /* A table wider than the column scrolls inside its own box */
+  .table-container,
   .table-container.table-full {
     width: 100%;
     overflow-x: auto;
@@ -2487,14 +2492,41 @@ ul.bibliography-list .ref-annotation {
     margin-right: 0;
   }
 
+  /* Footer: spans text column + margin, in two columns as on desktop */
   .site-footer {
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 100fr) minmax(0, 55fr);
+    column-gap: 6.06%;
+    align-items: start;
+    margin-top: 2.5rem;
+    padding-top: 1rem;
     break-inside: avoid;
   }
 
+  .text-container .site-footer {
+    width: 165%;
+  }
+
+  .footer-copy,
   .footer-colophon {
+    font-size: 8.5pt;
+    line-height: 1.38;
+  }
+
+  .footer-colophon {
+    grid-column: 2;
+    margin-top: 0;
     border-top: 0;
     padding-top: 0;
+    color: var(--text-muted);
+  }
+
+  .footer-colophon p {
+    margin: 0;
+  }
+
+  .colophon-title {
+    display: none;
   }
 
   /* Margin notes: float into the right-hand margin */
@@ -2520,6 +2552,18 @@ ul.bibliography-list .ref-annotation {
   .sidenote,
   .marginnote {
     color: var(--ink-note);
+  }
+
+  /* Raise a long note, by hand, for print only. A note still running past
+     a wide figure makes the figure wait below it; starting the note a few
+     lines higher shortens that wait. On the note, give the number of note
+     lines to raise it by:
+         <small class="sidenote" style="--print-raise: 6">…</small>
+     Check the PDF: the margin above must be free, or the note will cover
+     the note before it. Screen layouts ignore this setting. */
+  .sidenote[style*="--print-raise"],
+  .marginnote[style*="--print-raise"] {
+    margin-top: calc(var(--print-raise, 0) * -1.35em) !important;
   }
 
   /* Metadata: beside the title, as on screen. The header becomes a two-column
@@ -2552,11 +2596,14 @@ ul.bibliography-list .ref-annotation {
     gap: 0.2rem;
   }
 
-  /* Figures stay in the text column; captions flow beneath
-     (except figure-full, which spans into the margin, see below) */
+  /* Figures. Wide figures span text column + margin (165% = 100% column
+     + the 65% the margin notes reach) and wait for any margin note still
+     running (clear: right), so a note is never hidden under a figure. A
+     figure and its caption stay on one page (break-inside: avoid); if they
+     don't fit, both move to the next page. To shorten the wait behind a
+     long note, raise that note by hand (--print-raise, above). */
   figure,
-  figure.figure-main,
-  figure.figure-main-margin {
+  figure.figure-main {
     display: block;
     position: static;
     width: 100%;
@@ -2564,50 +2611,98 @@ ul.bibliography-list .ref-annotation {
     break-inside: avoid;
   }
 
-  figure.figure-main-margin img,
   figure img {
     width: 100%;
     max-width: 100%;
   }
 
-  figure figcaption,
-  figure.figure-main-margin figcaption {
+  figure figcaption {
     position: static;
     float: none;
     width: 100%;
     margin: 0.5rem 0 0 0 !important;
+    orphans: 2;
+    widows: 2;
+    transform: none !important;
+  }
+
+  /* One print size for every caption, listed in full so it beats the
+     tablet-tier caption rule (print pages are tablet-width). */
+  figure figcaption,
+  figure.figure-main figcaption,
+  figure.figure-main-margin figcaption,
+  figure.figure-margin figcaption,
+  figure.figure-full figcaption.caption-main,
+  figure.figure-full figcaption.caption-margin {
     font-size: 8.5pt;
     line-height: 1.35;
   }
 
-  /* Wide elements span text column + margin, as on screen.
-     165% = the 100% column plus the 65% the floated margin notes reach
-     (margin-right: -65% above), so their right edges line up. */
+  figcaption .image-credit {
+    font-size: 7.5pt;
+  }
+
+  /* Margin captions in print: the image floats left in the text column and
+     the caption floats right into the margin, as part of the stack of
+     margin notes. Its top lines up with the image's top, or sits just under
+     a note that is still running; later notes start below it. It can never
+     overlap a note. (Top-aligned, unlike the desktop: bottom alignment
+     can't be combined with that guarantee.) */
+  figure.figure-main-margin,
+  p:has(.sidenote, .marginnote) + figure.figure-main-margin {
+    display: block;
+    position: static;
+    width: 100%;
+    margin: 1.2rem 0;
+    clear: none;
+    break-inside: avoid;
+  }
+
+  figure.figure-main-margin::after {
+    content: "";
+    display: block;
+    clear: left;
+  }
+
+  figure.figure-main-margin img {
+    float: left;
+    width: 100%;
+  }
+
+  figure.figure-main-margin figcaption,
+  p:has(.sidenote, .marginnote) + figure.figure-main-margin figcaption {
+    float: right;
+    clear: right;
+    width: 55%;
+    margin: 0 -65% 0.75rem 0 !important;
+  }
+
+  /* figure-full: image and caption-main the full 165%. */
   figure.figure-full {
     display: block;
     position: static;
     width: 165%;
     max-width: none;
     margin: 1.2rem 0;
+    clear: right;
     break-inside: avoid;
   }
 
-  figure.figure-full img {
+  figure.figure-full figcaption.caption-main {
     width: 100%;
-    max-width: 100%;
   }
 
-  /* Both caption types sit under the image, back at the text column's
-     width (100 / 165 = 60.6%). */
-  figure.figure-full figcaption.caption-main,
+  /* caption-margin under a full-width image: joins the note stack, in the
+     margin track (33.33% of the 165% figure = the 55% track). */
   figure.figure-full figcaption.caption-margin {
-    position: static;
-    float: none;
-    width: 60.6%;
-    margin: 0.5rem 0 0 0 !important;
-    font-size: 8.5pt;
-    line-height: 1.35;
-    transform: none !important;
+    float: right;
+    clear: right;
+    width: 33.33%;
+    margin: 0.5rem 0 0.75rem 0 !important;
+  }
+
+  .table-container.table-full {
+    clear: right;
   }
 
   .table-container {
@@ -2648,18 +2743,32 @@ ul.bibliography-list .ref-annotation {
     line-height: 1.35;
   }
 
+  /* Orphans and widows: at least 3 lines of a paragraph at the foot or
+     head of a page; 2 for list items. Chrome, Edge and Safari obey this;
+     Firefox ignores it. Margin notes can't be controlled. */
   p {
     orphans: 3;
     widows: 3;
   }
 
-  h2, h3, h4 {
-    break-after: avoid;
+  li,
+  dd {
+    orphans: 2;
+    widows: 2;
   }
 
+  /* A heading never ends a page alone, and never splits. */
+  h2, h3, h4 {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+
+  /* Short self-contained items stay whole. */
   blockquote,
   pre,
-  .logical-argument {
+  .logical-argument,
+  ul.bibliography-list > li,
+  dl.abbreviations-list dd {
     break-inside: avoid;
   }
 
@@ -2675,6 +2784,33 @@ ul.bibliography-list .ref-annotation {
     font-size: 0.85em;
     color: var(--text-muted);
     word-break: break-all;
+  }
+
+  /* DOI links already show "doi:10…" as their text: no URL after them. */
+  ul.bibliography-list .ref-doi a::after {
+    content: none;
+  }
+
+  /* Bibliography at a print size (on screen it is set in rem, which prints
+     at 11.1pt, larger than the 10.5pt text). */
+  ul.bibliography-list > li {
+    font-size: 9.5pt;
+    line-height: 1.4;
+    margin-bottom: 0.8rem;
+  }
+
+  ul.bibliography-list .ref-doi {
+    margin-top: 0.15rem;
+  }
+
+  ul.bibliography-list .ref-doi a:link,
+  ul.bibliography-list .ref-doi a:visited {
+    background: none;
+    padding: 0;
+  }
+
+  ul.bibliography-list .ref-annotation {
+    font-size: 0.9em;
   }
 
   /* Front page: print the monograph abstracts whole, drop the
