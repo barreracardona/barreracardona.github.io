@@ -964,7 +964,7 @@ ul.index-notes a:focus-visible {
 }
 
 /* Phones: smaller featured title, notes in one column */
-@media (max-width: 640px) {
+@media screen and (max-width: 640px) {
   .index-entry--featured .entry-item-title {
     font-size: 1.4rem;
   }
@@ -1624,7 +1624,7 @@ ul.bibliography-list .ref-annotation {
 /* ==========================================================================
    12. Tier 1: Wide Desktop (> 1180px) Layout Engine
    ========================================================================== */
-@media (min-width: 1181px) {
+@media screen and (min-width: 1181px) {
   .page-wrapper {
     display: grid;
     grid-template-columns: 1fr min(52ch, 90vw) var(--margin-width) 1fr;
@@ -1920,7 +1920,8 @@ ul.bibliography-list .ref-annotation {
 /* ==========================================================================
    13. Tier 2: Tablet & Mid-Width (641px – 1180px) Layout Engine
    ========================================================================== */
-@media (min-width: 641px) and (max-width: 1180px) {
+/* Also the starting point for print, whatever the paper size or print scale. */
+@media screen and (min-width: 641px) and (max-width: 1180px), print {
   .page-wrapper {
     display: flex;
     flex-direction: column;
@@ -2143,7 +2144,7 @@ ul.bibliography-list .ref-annotation {
 /* ==========================================================================
    14. Tier 3: Compact Mobile (≤ 640px) Layout Engine
    ========================================================================== */
-@media (max-width: 640px) {
+@media screen and (max-width: 640px) {
   .page-wrapper {
     display: block;
     padding: 2rem 1.25rem;
@@ -2406,7 +2407,7 @@ ul.bibliography-list .ref-annotation {
    Here they stay focusable but invisible, and the visible number gets a ring.
    Assumes markup order: <label class="sidenote-number"> <input> <span class="sidenote">.
    ========================================================================== */
-@media (max-width: 1180px) {
+@media screen and (max-width: 1180px) {
   input.sidenote-toggle,
   input.margin-toggle {
     display: block;
@@ -2443,6 +2444,16 @@ ul.bibliography-list .ref-annotation {
    floated margin notes (the classic Tufte print layout), so no JS is needed
    and nothing is hidden behind a toggle. Kept last so it wins ties with the
    tier rules above.
+
+   Three rules keep new components printable without any work here:
+   - Size text in rem or em, never px. In print 1rem is redefined below, so
+     every rem size keeps its screen proportion to the body text.
+   - Paper can't scroll and browsers drop background colours, so nothing may
+     depend on a scrollbar or on background-color to be read. Draw lines with
+     borders.
+   - A component that indents its content must set --in-l / --in-r (see
+     "Margin notes") if it can contain sidenotes.
+   To check, print .claude/print-test.html.
    ========================================================================== */
 /* No page size: each reader's browser uses its own paper (Letter, A4…). */
 @page {
@@ -2462,11 +2473,18 @@ ul.bibliography-list .ref-annotation {
     --ink-note: #333333;
     --link-line: #888888;
     color-scheme: light;
+
+    /* 1.125rem (the body size on screen) = 10.5pt. This one line scales every
+       rem size and space in the file to paper. */
+    font-size: 9.3333pt;
   }
 
   body {
     font-size: 10.5pt;
     transition: none;
+    overflow-wrap: break-word;   /* long URLs and identifiers break, not overflow */
+    --in-l: 0rem;
+    --in-r: 0rem;
   }
 
   .nav-links,
@@ -2498,8 +2516,8 @@ ul.bibliography-list .ref-annotation {
     grid-template-columns: minmax(0, 100fr) minmax(0, 55fr);
     column-gap: 6.06%;
     align-items: start;
-    margin-top: 2.5rem;
-    padding-top: 1rem;
+    margin-top: 3.2rem;
+    padding-top: 1.3rem;
     break-inside: avoid;
   }
 
@@ -2529,7 +2547,50 @@ ul.bibliography-list .ref-annotation {
     display: none;
   }
 
-  /* Margin notes: float into the right-hand margin */
+  /* Margin notes: float into the right-hand margin. Percentages refer to the
+     box that holds the note, so a note inside an indented box (list,
+     quotation…) would be narrower and out of line. --in-l and --in-r say how
+     far that box is indented on each side, and the sums below undo it. */
+  blockquote { --in-l: 1.5rem; }
+  blockquote.dialogue { --in-l: 0rem; }
+  blockquote.dialogue .speech { --in-l: 7.5rem; }
+  .entry-abstract { --in-l: 2.5rem; --in-r: 2.5rem; }
+  li { --in-l: 40px; }                       /* browser default list */
+  li li { --in-l: 80px; }
+  ul.site-list > li { --in-l: 1.25rem; }
+  ol.site-list > li { --in-l: 2.2rem; }
+  ul.site-list ul.site-list > li { --in-l: 2.5rem; }
+  ul.site-list ol.site-list > li,
+  ol.site-list ul.site-list > li { --in-l: 3.45rem; }
+  ol.site-list ol.site-list > li { --in-l: 4.4rem; }
+  ul.bibliography-list > li { --in-l: 0rem; }
+  ul.bibliography-list .ref-citation,
+  ul.bibliography-list .ref-annotation { --in-l: 2rem; }
+  dl.abbreviations-list dd { --in-l: 6.75rem; }
+  .timeline-hairline { --in-l: 1.5rem; }
+  .timeline-ledger dd { --in-l: 6rem; }
+
+  /* Epigraph: a right margin instead of the 42ch measure, so the indent on
+     both sides is known. */
+  div.epigraph > blockquote {
+    max-width: none;
+    margin-right: 4rem;
+    --in-l: 2.5rem;
+    --in-r: 4rem;
+  }
+
+  div.epigraph.epigraph-margin > blockquote {
+    --in-l: 0rem;
+    --in-r: 0rem;
+  }
+
+  /* An argument shrinks to its text; one that holds a note takes the whole
+     column, with a fixed label width, so the note can find the margin. */
+  .logical-argument:has(.sidenote, .marginnote) {
+    width: auto;
+    grid-template-columns: 2rem 1fr;
+    --in-l: 5.2rem;
+  }
   .sidenote,
   .marginnote,
   .entry-metadata,
@@ -2539,8 +2600,8 @@ ul.bibliography-list .ref-annotation {
     position: static;
     float: right;
     clear: right;
-    width: 55%;
-    margin: 0 -65% 0.75rem 0 !important;
+    width: calc(55% + 0.55 * (var(--in-l) + var(--in-r)));
+    margin: 0 calc(-65% - 0.65 * var(--in-l) - 1.65 * var(--in-r)) 1rem 0 !important;
     padding: 0;
     border: 0;
     background: none;
@@ -2549,11 +2610,32 @@ ul.bibliography-list .ref-annotation {
     transform: none !important;
   }
 
+  /* A note keeps its own voice inside a title, an epigraph, a table… */
   .sidenote,
   .marginnote {
     color: var(--ink-note);
+    font-family: var(--serif-font);
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: left;
+    text-indent: 0;
+    white-space: normal;
   }
 
+  /* Unnumbered notes sit beside their text: no dagger, as on desktop. */
+  label.margin-toggle:not(.sidenote-number) {
+    display: none;
+  }
+
+  /* Notes inside tables, captions and margin epigraphs have no free margin
+     beside them: print them in place, under the text they belong to. */
+  :is(table, .table-caption, figcaption, .epigraph-margin) :is(.sidenote, .marginnote) {
+    float: none;
+    width: auto;
+    margin: 0.25rem 0 0 !important;
+  }
   /* Raise a long note, by hand, for print only. A note still running past
      a wide figure makes the figure wait below it; starting the note a few
      lines higher shortens that wait. On the note, give the number of note
@@ -2607,20 +2689,33 @@ ul.bibliography-list .ref-annotation {
     display: block;
     position: static;
     width: 100%;
-    margin: 1.2rem 0;
+    margin: 1.55rem 0;
     break-inside: avoid;
   }
 
-  figure img {
+  img, svg, video, canvas, iframe {
+    max-width: 100%;
+  }
+
+  img {
+    height: auto;
+  }
+
+  /* A tall image shrinks to leave room for its caption on the page. */
+  figure img,
+  figure.figure-full img {
     width: 100%;
     max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+    object-position: left top;
   }
 
   figure figcaption {
     position: static;
     float: none;
     width: 100%;
-    margin: 0.5rem 0 0 0 !important;
+    margin: 0.65rem 0 0 0 !important;
     orphans: 2;
     widows: 2;
     transform: none !important;
@@ -2653,7 +2748,7 @@ ul.bibliography-list .ref-annotation {
     display: block;
     position: static;
     width: 100%;
-    margin: 1.2rem 0;
+    margin: 1.55rem 0;
     clear: none;
     break-inside: avoid;
   }
@@ -2674,7 +2769,7 @@ ul.bibliography-list .ref-annotation {
     float: right;
     clear: right;
     width: 55%;
-    margin: 0 -65% 0.75rem 0 !important;
+    margin: 0 -65% 1rem 0 !important;
   }
 
   /* figure-full: image and caption-main the full 165%. */
@@ -2683,7 +2778,7 @@ ul.bibliography-list .ref-annotation {
     position: static;
     width: 165%;
     max-width: none;
-    margin: 1.2rem 0;
+    margin: 1.55rem 0;
     clear: right;
     break-inside: avoid;
   }
@@ -2698,7 +2793,7 @@ ul.bibliography-list .ref-annotation {
     float: right;
     clear: right;
     width: 33.33%;
-    margin: 0.5rem 0 0.75rem 0 !important;
+    margin: 0.65rem 0 1rem 0 !important;
   }
 
   .table-container.table-full {
@@ -2737,12 +2832,122 @@ ul.bibliography-list .ref-annotation {
   }
 
   /* Table text at margin-note size, so a full-width table keeps the
-     proportions it has on screen and fits on one page. */
-  .table-container table {
-    font-size: 8.5pt;
+     proportions it has on screen and fits on one page. --print-fit is set by
+     tufte.js, only for a table wider than the page. */
+  table {
+    font-size: calc(8.5pt * var(--print-fit, 1));
     line-height: 1.35;
   }
 
+  /* A table longer than a page: rows stay whole, the head repeats (browser
+     default), and the source note comes once, at the end. */
+  tr {
+    break-inside: avoid;
+  }
+
+  .table-caption {
+    break-after: avoid;
+  }
+
+  table tfoot {
+    display: table-row-group;
+  }
+
+  /* Code: wrapped, never scrolled or cropped. A hairline stands in for the
+     tint, which browsers don't print. */
+  pre {
+    font-size: 8pt;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow: visible;
+    background: none;
+    border-left: 1px solid var(--border-color);
+    padding: 0 0 0 0.8rem;
+  }
+
+  pre code {
+    font-size: 1em;
+  }
+
+  :not(pre) > code,
+  kbd {
+    background: none;
+    padding: 0;
+  }
+
+  kbd {
+    border: 1px solid var(--border-color);
+    padding: 0 0.25em;
+  }
+
+  /* Formulas: no scrollbar. They break at their relations and operators;
+     one that can't break and is wider than the page is reduced. */
+  .katex-display {
+    overflow: visible;
+    font-size: calc(1em * var(--print-fit, 1));
+    break-inside: avoid;
+  }
+
+  .katex-display > span.katex {
+    white-space: normal;
+  }
+
+  /* Inline formulas stay whole, as on screen, unless tufte.js finds one
+     longer than a printed line. */
+  span.katex.print-break {
+    white-space: normal;
+  }
+
+  /* Set by tufte.js on code, formulas and column tables too wide for the
+     text column: they take text column + margin, like figure-full. */
+  .print-wide,
+  .table-container.print-wide {
+    width: 165%;
+    max-width: none;
+    clear: right;
+  }
+
+  /* Lines drawn on screen as backgrounds: borders on paper. */
+  .logical-argument .inference-line {
+    height: 0;
+    background: none;
+    border-top: 1px solid var(--text-heading);
+  }
+
+  .timeline-item::before {
+    height: 0;
+    background: none;
+    border-top: 1px solid var(--text-muted);
+  }
+
+  /* Plain blocks break across pages more reliably than flex columns. */
+  .timeline-hairline,
+  dl.timeline-ledger,
+  dl.abbreviations-list,
+  .index-ledger {
+    display: block;
+  }
+
+  .timeline-item + .timeline-item {
+    margin-top: 2rem;
+  }
+
+  .timeline-entry + .timeline-entry,
+  .index-entry + .index-entry {
+    margin-top: 1.25rem;
+  }
+
+  .index-shelf--compact .index-entry + .index-entry {
+    margin-top: 0;
+  }
+
+  .abbrev-pair + .abbrev-pair {
+    margin-top: 0.85rem;
+  }
+
+  abbr[title] {
+    border-bottom: 0;
+  }
   /* Orphans and widows: at least 3 lines of a paragraph at the foot or
      head of a page; 2 for list items. Chrome, Edge and Safari obey this;
      Firefox ignores it. Margin notes can't be controlled. */
@@ -2758,17 +2963,26 @@ ul.bibliography-list .ref-annotation {
   }
 
   /* A heading never ends a page alone, and never splits. */
-  h2, h3, h4 {
+  h1, h2, h3, h4 {
     break-after: avoid;
     break-inside: avoid;
+  }
+
+  /* Nor does the line that introduces a block of code or an argument. */
+  p:has(+ pre),
+  p:has(+ .logical-argument) {
+    break-after: avoid;
   }
 
   /* Short self-contained items stay whole. */
   blockquote,
   pre,
   .logical-argument,
-  ul.bibliography-list > li,
-  dl.abbreviations-list dd {
+  .speech,
+  .timeline-item,
+  .timeline-entry,
+  .abbrev-pair,
+  ul.bibliography-list > li {
     break-inside: avoid;
   }
 
@@ -2791,12 +3005,11 @@ ul.bibliography-list .ref-annotation {
     content: none;
   }
 
-  /* Bibliography at a print size (on screen it is set in rem, which prints
-     at 11.1pt, larger than the 10.5pt text). */
+  /* Bibliography: slightly larger than its screen proportion (8.6pt). */
   ul.bibliography-list > li {
     font-size: 9.5pt;
     line-height: 1.4;
-    margin-bottom: 0.8rem;
+    margin-bottom: 1rem;
   }
 
   ul.bibliography-list .ref-doi {

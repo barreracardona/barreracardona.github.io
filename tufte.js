@@ -115,7 +115,57 @@
     document.querySelectorAll(OBSTACLE_SELECTOR).forEach(el => { el.style.marginTop = ''; });
   }
 
+  // ------------------------------------------------------------------------
+  // 1b. Print: find what is too wide for the printed text column
+  //
+  //    CSS can't tell whether a formula, a table or a line of code will fit,
+  //    so it is measured here, on screen. What doesn't fit gets .print-wide
+  //    (text column + margin); what doesn't fit even there is also reduced
+  //    through --print-fit. Only the print CSS (section 17) reads them.
+  //    Limits are in rem, because print keeps the rem proportions; they are
+  //    those of A4, slightly narrower than Letter.
+  // ------------------------------------------------------------------------
+  const PRINT_COLUMN = 30;      // rem
+  const PRINT_PAGE = 50;        // rem
+  const PRINT_CODE_CHARS = 66;  // characters of code that fit in the column
+
+  function markPrintWide() {
+    if (window.matchMedia && window.matchMedia('print').matches) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+
+    function mark(el, width) {
+      el.classList.toggle('print-wide', width > PRINT_COLUMN);
+      if (width > PRINT_PAGE) el.style.setProperty('--print-fit', (PRINT_PAGE / width).toFixed(3));
+      else el.style.removeProperty('--print-fit');
+    }
+
+    // KaTeX can break a formula between .base boxes, never inside one.
+    document.querySelectorAll('.katex-display').forEach(el => {
+      const widths = Array.from(el.querySelectorAll('.base'), b => b.getBoundingClientRect().width);
+      mark(el, Math.max(0, ...widths) / rem);
+    });
+
+    // An inline formula longer than a line may break; the rest stay whole.
+    document.querySelectorAll('span.katex').forEach(el => {
+      if (el.closest('.katex-display')) return;
+      let width = 0;
+      el.querySelectorAll('.base').forEach(b => { width += b.getBoundingClientRect().width; });
+      el.classList.toggle('print-break', width / rem > PRINT_COLUMN);
+    });
+
+    document.querySelectorAll('.table-container').forEach(el => {
+      const table = el.querySelector('table');
+      if (table && !el.classList.contains('table-full')) mark(el, table.offsetWidth / rem);
+    });
+
+    document.querySelectorAll('pre').forEach(el => {
+      const lines = el.textContent.replace(/\t/g, '        ').split('\n');
+      el.classList.toggle('print-wide', lines.some(l => l.trimEnd().length > PRINT_CODE_CHARS));
+    });
+  }
+
   function resolveMarginTrack() {
+    markPrintWide();
     const container = getProseContainer();
     if (!container) return;
 
